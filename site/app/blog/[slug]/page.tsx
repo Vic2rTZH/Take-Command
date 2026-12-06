@@ -77,7 +77,6 @@ export default async function ArticlePage({ params }: Props) {
                 </>
               ) : null}
             </p>
-            <ShareButtons url={url} title={post.title} />
           </header>
           {post.cover_url ? (
             <div className="wrap art-cover">
