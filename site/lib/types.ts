@@ -45,3 +45,9 @@ export type Post = {
   created_at: string;
   updated_at: string;
 };
+
+export type BlogOverview = {
+  counts: { live: number; scheduled: number; drafts: number; views: number };
+  by_pillar: { pillar: string; live: number; recent: number; scheduled: number; drafts: number; views: number }[];
+  top: { slug: string; title: string; pillar: string | null; publish_at: string; views: number }[];
+};

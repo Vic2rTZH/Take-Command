@@ -1,7 +1,9 @@
 import Link from "next/link";
 import TrendChart from "@/components/admin/TrendChart";
 import { db, dbConfigured } from "@/lib/supabase";
-import type { Overview, Totals } from "@/lib/types";
+import type { BlogOverview, Overview, Totals } from "@/lib/types";
+import { PILLARS, pillarTitle } from "@/lib/pillars";
+import { formatDate } from "@/lib/format";
 
 export const metadata = { title: "Overview" };
 
@@ -41,7 +43,12 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
     );
   }
 
-  const { data, error } = await db().rpc("tc_overview", { p_days: days, p_tz: process.env.ANALYTICS_TZ || "Africa/Lusaka" });
+  const tz = process.env.ANALYTICS_TZ || "Africa/Lusaka";
+  const [{ data, error }, blogRes] = await Promise.all([
+    db().rpc("tc_overview", { p_days: days, p_tz: tz }),
+    db().rpc("tc_blog_overview", { p_days: days, p_tz: tz }),
+  ]);
+  const blog = (blogRes.error ? null : blogRes.data) as BlogOverview | null;
   if (error || !data) {
     return (
       <>
@@ -196,6 +203,8 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         </section>
       </div>
 
+      {blog ? <BlogPanels blog={blog} days={days} /> : null}
+
       <section className="panel" style={{ marginTop: 14 }}>
         <div className="adm-top" style={{ marginBottom: 6 }}>
           <h2>Latest sign-ups</h2>
@@ -235,5 +244,89 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         )}
       </section>
     </>
+  );
+}
+
+/** Articles per pillar (all six always listed, so gaps show) and the most-read articles in the period. */
+function BlogPanels({ blog, days }: { blog: BlogOverview; days: number }) {
+  const row = (key: string) => blog.by_pillar.find((r) => r.pillar === key) ?? { live: 0, recent: 0, scheduled: 0, drafts: 0, views: 0 };
+  const rows: { key: string; title: string; live: number; recent: number; scheduled: number; drafts: number; views: number }[] = PILLARS.map((p) => ({ key: p.key as string, title: p.title as string, ...row(p.key) }));
+  const none = row("");
+  if (none.live + none.scheduled + none.drafts > 0) rows.push({ key: "", title: "No pillar set", ...none });
+  const c = blog.counts;
+  return (
+    <div className="grid2">
+      <section className="panel">
+        <div className="adm-top" style={{ marginBottom: 4 }}>
+          <h2>Articles by pillar</h2>
+          <Link href="/admin/blog" style={{ color: "#f4b556" }}>
+            All articles
+          </Link>
+        </div>
+        <p className="cap">
+          {nf(c.live)} live · {nf(c.scheduled)} scheduled · {nf(c.drafts)} {c.drafts === 1 ? "draft" : "drafts"}. Aim for a balanced mix across the six pillars over a quarter.
+        </p>
+        <div className="tbl-wrap">
+          <table className="tbl">
+            <thead>
+              <tr>
+                <th>Pillar</th>
+                <th className="num">Live</th>
+                <th className="num">New ({days}d)</th>
+                <th className="num">Upcoming</th>
+                <th className="num">Views ({days}d)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.key || "none"} style={r.live === 0 && r.scheduled === 0 ? { color: "#8d97a6" } : undefined}>
+                  <td>{r.title}</td>
+                  <td className="num">{nf(r.live)}</td>
+                  <td className="num">{nf(r.recent)}</td>
+                  <td className="num" title="Scheduled + drafts">
+                    {nf(r.scheduled + r.drafts)}
+                  </td>
+                  <td className="num">{nf(r.views)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section className="panel">
+        <h2>Most-read articles</h2>
+        <p className="cap">Views of each article page in the last {days} days. Your own visits while signed in are not counted.</p>
+        {blog.top.length === 0 ? (
+          <p className="empty">No live articles yet.</p>
+        ) : (
+          <div className="tbl-wrap">
+            <table className="tbl">
+              <thead>
+                <tr>
+                  <th>Article</th>
+                  <th>Pillar</th>
+                  <th className="num">Views</th>
+                </tr>
+              </thead>
+              <tbody>
+                {blog.top.map((a) => (
+                  <tr key={a.slug}>
+                    <td>
+                      <Link href={`/blog/${a.slug}`} target="_blank">
+                        {a.title}
+                      </Link>
+                      <br />
+                      <span style={{ color: "#b4bdca", fontSize: 13 }}>{formatDate(a.publish_at)}</span>
+                    </td>
+                    <td>{pillarTitle(a.pillar) ?? "–"}</td>
+                    <td className="num">{nf(a.views)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </div>
   );
 }
