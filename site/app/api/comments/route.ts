@@ -52,7 +52,7 @@ export async function POST(request: Request) {
   const { count: recent } = await supabase.from("tc_comments").select("id", { count: "exact", head: true }).eq("visitor_hash", visitor).gte("created_at", since);
   if ((recent ?? 0) >= 3) return fail("You have sent several comments in a short time. Please wait a few minutes.", 429);
 
-  const { error } = await supabase.from("tc_comments").insert({ post_id: post.id, name, email, body: text, visitor_hash: visitor });
+  const { data: created, error } = await supabase.from("tc_comments").insert({ post_id: post.id, name, email, body: text, visitor_hash: visitor }).select("id").single();
   if (error) return fail("Something went wrong. Please try again.", 500);
 
   if (emailConfigured) {
@@ -67,5 +67,5 @@ export async function POST(request: Request) {
     });
     if (!sent.ok) console.error("Comment notice failed:", sent.error);
   }
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, id: created?.id });
 }

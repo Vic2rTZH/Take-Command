@@ -4,7 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { OfferSection } from "@/components/Sections";
-import CommentForm from "@/components/CommentForm";
+import Avatar from "@/components/Avatar";
+import CommentBox from "@/components/CommentBox";
 import ShareButtons from "@/components/ShareButtons";
 import TrackView from "@/components/TrackView";
 import { listApprovedComments } from "@/lib/comments";
@@ -94,35 +95,39 @@ export default async function ArticlePage({ params }: Props) {
 
         {post.allow_comments ? (
           <section id="comments" className="wrap comments" aria-labelledby="comments-h">
-            <h2 id="comments-h" className="serif">
+            <h2 id="comments-h" className="c-title">
               {count > 0 ? `${count} ${count === 1 ? "comment" : "comments"}` : "Comments"}
             </h2>
             {comments.length > 0 ? (
               <ol className="c-list">
                 {comments.map((c) => (
                   <li key={c.id} className="c-item">
-                    <div className="c-head">
-                      <strong>{c.name}</strong>
-                      <time dateTime={c.created_at}>{formatDate(c.created_at)}</time>
-                    </div>
-                    <p className="c-body">{c.body}</p>
-                    {c.replies.map((r) => (
-                      <div key={r.id} className="c-reply">
-                        <div className="c-head">
-                          <strong>{r.name}</strong>
-                          {r.is_author ? <span className="c-badge">Author</span> : null}
-                          <time dateTime={r.created_at}>{formatDate(r.created_at)}</time>
-                        </div>
-                        <p className="c-body">{r.body}</p>
+                    <Avatar name={c.name} hash={c.avatar} />
+                    <div className="c-bubble">
+                      <div className="c-head">
+                        <strong>{c.name}</strong>
+                        <time dateTime={c.created_at}>{formatDate(c.created_at)}</time>
                       </div>
-                    ))}
+                      <p className="c-body">{c.body}</p>
+                      {c.replies.map((r) => (
+                        <div key={r.id} className="c-reply">
+                          <Avatar name={r.name} src={r.is_author ? "/brand/vs-logo.png" : undefined} hash={r.is_author ? null : r.avatar} size={32} />
+                          <div className="c-bubble">
+                            <div className="c-head">
+                              <strong>{r.name}</strong>
+                              {r.is_author ? <span className="c-badge">Author</span> : null}
+                              <time dateTime={r.created_at}>{formatDate(r.created_at)}</time>
+                            </div>
+                            <p className="c-body">{r.body}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </li>
                 ))}
               </ol>
-            ) : (
-              <p className="c-empty">No comments yet. Share your thoughts below.</p>
-            )}
-            <CommentForm slug={post.slug} />
+            ) : null}
+            <CommentBox slug={post.slug} approvedIds={comments.map((c) => c.id)} />
           </section>
         ) : null}
 

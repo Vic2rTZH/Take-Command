@@ -1,21 +1,27 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { db, dbConfigured } from "./supabase";
 import type { Comment, CommentStatus } from "./types";
 
 const COLUMNS = "id, post_id, parent_id, name, body, status, is_author, created_at";
 
-export type Thread = Comment & { replies: Comment[] };
+export type PublicComment = Comment & { avatar: string | null };
+export type Thread = PublicComment & { replies: PublicComment[] };
 
 /** Approved comments for an article, oldest first, with the author's replies under each one. */
 export async function listApprovedComments(postId: string): Promise<Thread[]> {
   if (!dbConfigured) return [];
-  const { data, error } = await db().from("tc_comments").select(COLUMNS).eq("post_id", postId).eq("status", "approved").order("created_at");
+  const { data, error } = await db().from("tc_comments").select(`${COLUMNS}, email`).eq("post_id", postId).eq("status", "approved").order("created_at");
   if (error) {
     console.error("listApprovedComments failed", error.message);
     return [];
   }
-  const all = (data ?? []) as Comment[];
-  const top = all.filter((c) => !c.parent_id).map((c) => ({ ...c, replies: [] as Comment[] }));
+  // Only a Gravatar hash leaves the server; the email itself is never sent to the page.
+  const all: PublicComment[] = ((data ?? []) as (Comment & { email: string | null })[]).map(({ email, ...c }) => ({
+    ...c,
+    avatar: email ? createHash("sha256").update(email.trim().toLowerCase()).digest("hex") : null,
+  }));
+  const top = all.filter((c) => !c.parent_id).map((c) => ({ ...c, replies: [] as PublicComment[] }));
   const byId = new Map(top.map((t) => [t.id, t]));
   for (const c of all) if (c.parent_id) byId.get(c.parent_id)?.replies.push(c);
   return top;
