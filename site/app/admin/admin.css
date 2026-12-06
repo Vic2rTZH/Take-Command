@@ -77,3 +77,15 @@ details.tv summary { cursor: pointer; font-weight: 600; color: #d5dae2; min-heig
 .adm-btn[disabled] { opacity: 0.65; cursor: default; }
 .adm-btn[aria-busy="true"] { opacity: 1; }
 .notice.working { display: flex; align-items: center; }
+
+/* blog editor */
+.form-wide { max-width: 980px; }
+.form .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; line-height: 1.45; min-height: 44px; }
+.form .check input { width: 20px; height: 20px; margin: 1px 0 0; flex-shrink: 0; accent-color: #ea9a23; }
+.mde { display: grid; gap: 8px; }
+.mde-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; position: sticky; top: 0; z-index: 2; background: #121c2d; padding: 6px 0; }
+.mde-bar .seg { margin-right: 6px; }
+.mde-btn { min-height: 40px; min-width: 40px; padding: 0 10px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.22); background: #0b1320; color: #fff; font: 600 14px var(--sans); cursor: pointer; }
+.mde-btn:hover { border-color: #ea9a23; color: #f4b556; }
+.form textarea.mde-text { min-height: 480px; font: 15px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.mde-preview { min-height: 480px; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 6px; padding: 20px 24px; background: #0b1320; }

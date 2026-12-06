@@ -1,0 +1,158 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import FileField from "@/components/admin/FileField";
+import MarkdownEditor from "@/components/admin/MarkdownEditor";
+import PendingButton from "@/components/admin/PendingButton";
+import { deletePost, publishPost, savePost, unpublishPost } from "../actions";
+import { dbConfigured } from "@/lib/supabase";
+import { getPostById, postState } from "@/lib/posts";
+import { PILLARS } from "@/lib/pillars";
+import { formatDateTime, toLusakaInput } from "@/lib/format";
+
+export const metadata = { title: "Edit article" };
+
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; saved?: string }> };
+
+const SAVED: Record<string, string> = {
+  save: "Saved.",
+  publish: "Published.",
+  unpublish: "Moved back to drafts. It is no longer on the site.",
+};
+
+export default async function EditPost({ params, searchParams }: Props) {
+  const { id } = await params;
+  const { error, saved } = await searchParams;
+  if (!dbConfigured) notFound();
+  const isNew = id === "new";
+  const p = isNew ? null : await getPostById(id);
+  if (!isNew && !p) notFound();
+  const state = p ? postState(p) : "draft";
+
+  return (
+    <>
+      <div className="adm-top">
+        <div>
+          <h1>{isNew ? "Write an article" : p!.title}</h1>
+          <p className="adm-sub">
+            <Link href="/admin/blog" style={{ color: "#f4b556" }}>
+              Back to blog
+            </Link>
+            {state === "live" ? (
+              <>
+                {" · "}
+                <Link href={`/blog/${p!.slug}`} target="_blank" style={{ color: "#f4b556" }}>
+                  View on site
+                </Link>
+              </>
+            ) : null}
+          </p>
+        </div>
+        {p ? <span className={`pill${state === "live" ? " on" : ""}`}>{state === "live" ? "Live" : state === "scheduled" ? `Scheduled · ${formatDateTime(p.publish_at)}` : "Draft"}</span> : null}
+      </div>
+      {error ? (
+        <p className="notice err" role="alert">
+          {error}
+        </p>
+      ) : null}
+      {saved && SAVED[saved] && !error ? (
+        <p className="notice" role="status">
+          {state === "scheduled" && saved !== "unpublish" ? `Scheduled. It goes live on ${formatDateTime(p!.publish_at)} (Lusaka time).` : SAVED[saved]}
+        </p>
+      ) : null}
+
+      <form className="form panel form-wide" action={savePost}>
+        <input type="hidden" name="id" value={p?.id ?? ""} />
+        <input type="hidden" name="status" value={p?.status ?? "draft"} />
+        <div>
+          <label htmlFor="title">Title</label>
+          <input id="title" name="title" type="text" required maxLength={200} defaultValue={p?.title ?? ""} />
+        </div>
+        <div className="row">
+          <div>
+            <label htmlFor="slug">Web address</label>
+            <input id="slug" name="slug" type="text" required pattern="[a-z0-9]+(-[a-z0-9]+)*" defaultValue={p?.slug ?? ""} />
+            <p className="hint">Becomes /blog/your-words. Lowercase words joined by hyphens. Avoid changing it once shared.</p>
+          </div>
+          <div>
+            <label htmlFor="pillar">Pillar</label>
+            <select id="pillar" name="pillar" defaultValue={p?.pillar ?? ""}>
+              <option value="">Choose a pillar</option>
+              {PILLARS.map((x) => (
+                <option key={x.key} value={x.key}>
+                  {x.title}
+                </option>
+              ))}
+            </select>
+            <p className="hint">Readers can filter the blog by pillar.</p>
+          </div>
+        </div>
+        <div>
+          <label htmlFor="excerpt">Excerpt</label>
+          <textarea id="excerpt" name="excerpt" maxLength={400} defaultValue={p?.excerpt ?? ""} style={{ minHeight: 80 }} />
+          <p className="hint">One or two sentences. Shown on the blog page and when the link is shared on WhatsApp, LinkedIn or X.</p>
+        </div>
+        <div>
+          <label htmlFor="body">Article</label>
+          <MarkdownEditor name="body" initial={p?.body ?? ""} />
+        </div>
+        <div className="row">
+          <FileField kind="cover" name="cover_url" label="Cover image" accept="image/png,image/jpeg,image/webp" initial={p?.cover_url ?? null} hint="Landscape works best, about 1600 × 900. Used at the top of the article and in shared links." />
+          <div className="stack" style={{ gap: 18 }}>
+            <div>
+              <label htmlFor="publish_at">Publish date and time (Lusaka)</label>
+              <input id="publish_at" name="publish_at" type="datetime-local" defaultValue={p ? toLusakaInput(p.publish_at) : ""} />
+              <p className="hint">Leave empty to publish now. Pick a future time to schedule it.</p>
+            </div>
+            <label className="check">
+              <input type="checkbox" name="show_signup" defaultChecked={p?.show_signup ?? true} />
+              <span>Show the free Life Audit sign-up at the end of the article</span>
+            </label>
+          </div>
+        </div>
+        <div className="actions">
+          {state === "draft" ? (
+            <>
+              <PendingButton formAction={publishPost} pendingText="Publishing…">
+                Publish
+              </PendingButton>
+              <PendingButton formAction={savePost} pendingText="Saving…" className="adm-btn quiet">
+                Save draft
+              </PendingButton>
+            </>
+          ) : (
+            <>
+              <PendingButton formAction={savePost} pendingText="Saving…">
+                Save changes
+              </PendingButton>
+              <PendingButton formAction={unpublishPost} pendingText="Saving…" className="adm-btn quiet" formNoValidate>
+                Unpublish
+              </PendingButton>
+            </>
+          )}
+          <Link className="adm-btn quiet" href="/admin/blog">
+            Cancel
+          </Link>
+        </div>
+      </form>
+
+      {!isNew ? (
+        <details className="tv">
+          <summary>Delete this article</summary>
+          <form className="form panel" action={deletePost}>
+            <input type="hidden" name="id" value={p!.id} />
+            <p style={{ margin: 0, lineHeight: 1.55 }}>This removes the article from the site and the admin panel. Uploaded images stay in storage. This cannot be undone.</p>
+            <div>
+              <label htmlFor="confirm">Type DELETE to confirm</label>
+              <input id="confirm" name="confirm" type="text" autoComplete="off" style={{ maxWidth: 220 }} />
+            </div>
+            <div className="actions">
+              <button className="adm-btn danger" type="submit">
+                Delete article
+              </button>
+            </div>
+          </form>
+        </details>
+      ) : null}
+    </>
+  );
+}

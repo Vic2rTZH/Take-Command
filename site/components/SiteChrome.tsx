@@ -2,7 +2,7 @@
 import Link from "next/link";
 import NewsletterForm from "./NewsletterForm";
 
-export function SiteHeader({ current, cta }: { current?: "home" | "resources"; cta?: { href: string; label: string } }) {
+export function SiteHeader({ current, cta }: { current?: "home" | "resources" | "blog"; cta?: { href: string; label: string } }) {
   return (
     <header className="wrap site-header">
       <Link href="/" className="brand" aria-label="Victor Simz, Take Command: home">
@@ -15,6 +15,9 @@ export function SiteHeader({ current, cta }: { current?: "home" | "resources"; c
         </Link>
         <Link className="navlink" href="/resources" aria-current={current === "resources" ? "page" : undefined}>
           Free resources
+        </Link>
+        <Link className="navlink" href="/blog" aria-current={current === "blog" ? "page" : undefined}>
+          Blog
         </Link>
         {cta ? (
           <a className="btn small" href={cta.href}>

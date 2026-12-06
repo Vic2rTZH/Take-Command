@@ -28,3 +28,20 @@ export type Overview = {
 };
 
 export type Totals = { views: number; visitors: number; signups: number; downloads: number };
+
+export type PostStatus = "draft" | "published";
+
+export type Post = {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  body: string;
+  cover_url: string | null;
+  pillar: string | null;
+  status: PostStatus;
+  publish_at: string;
+  show_signup: boolean;
+  created_at: string;
+  updated_at: string;
+};
