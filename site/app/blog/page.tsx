@@ -2,7 +2,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
-import PillarScroll from "@/components/PillarScroll";
 import TrackView from "@/components/TrackView";
 import { listLivePosts } from "@/lib/posts";
 import { PILLARS, isPillar, pillarTitle } from "@/lib/pillars";
@@ -40,7 +39,7 @@ export default async function BlogPage({ searchParams }: Props) {
           </h1>
         </section>
 
-        <PillarScroll>
+        <nav className="wrap pillars" aria-label="Filter by pillar">
           <Link href="/blog" aria-current={!pillar ? "page" : undefined}>
             All
           </Link>
@@ -49,7 +48,7 @@ export default async function BlogPage({ searchParams }: Props) {
               {p.short}
             </Link>
           ))}
-        </PillarScroll>
+        </nav>
 
         <section className="wrap blog-list">
           {posts.length === 0 ? (
