@@ -100,3 +100,24 @@ export async function syncContact(email: string, name: string | null, newsletter
 }
 
 export { SITE_NAME };
+
+/** Tells the site owner a new comment is waiting for approval. */
+export async function sendCommentNotice(d: { to: string; postTitle: string; postUrl: string; name: string; body: string; adminUrl: string }): Promise<{ ok: boolean; error?: string }> {
+  if (!apiKey || !from) return { ok: false, error: "Email is not configured" };
+  const resend = new Resend(apiKey);
+  const quote = escapeHtml(d.body).replace(/\n/g, "<br>");
+  const html = `<!doctype html><html><body style="margin:0;background:#f3f5f8;font-family:Arial,Helvetica,sans-serif;color:#0b1320">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f5f8;padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:8px;overflow:hidden">
+${emailHeader("TAKE COMMAND")}
+<tr><td style="padding:28px">
+<p style="margin:0 0 14px;font-size:16px;line-height:1.6"><strong>${escapeHtml(d.name)}</strong> commented on <a href="${d.postUrl}" style="color:#a03434">${escapeHtml(d.postTitle)}</a>:</p>
+<div style="margin:0 0 22px;padding:14px 16px;border-left:4px solid #ea9a23;background:#f7f8fa;font-size:15px;line-height:1.6">${quote}</div>
+<p style="margin:0 0 8px;font-size:15px;line-height:1.6">It will not appear on the site until you approve it.</p>
+<p style="margin:0"><a href="${d.adminUrl}" style="display:inline-block;background:#ea9a23;color:#0b1320;font-weight:bold;font-size:15px;text-decoration:none;padding:12px 22px;border-radius:6px">Review comments</a></p>
+</td></tr></table></td></tr></table></body></html>`;
+  const text = `${d.name} commented on "${d.postTitle}" (${d.postUrl}):\n\n${d.body}\n\nIt will not appear until you approve it: ${d.adminUrl}`;
+  const { error } = await resend.emails.send({ from, to: d.to, subject: `New comment on "${d.postTitle}"`, html, text, attachments: [logoAttachment] });
+  if (error) return { ok: false, error: error.message };
+  return { ok: true };
+}

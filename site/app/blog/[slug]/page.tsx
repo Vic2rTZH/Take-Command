@@ -4,13 +4,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { OfferSection } from "@/components/Sections";
+import CommentForm from "@/components/CommentForm";
+import ShareButtons from "@/components/ShareButtons";
 import TrackView from "@/components/TrackView";
+import { listApprovedComments } from "@/lib/comments";
 import { getLivePost, listLivePosts } from "@/lib/posts";
 import { getFeaturedResource } from "@/lib/resources";
 import { pillarTitle } from "@/lib/pillars";
 import { readingMinutes, renderMarkdown } from "@/lib/markdown";
 import { formatDate } from "@/lib/format";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +38,13 @@ export default async function ArticlePage({ params }: Props) {
   const post = await getLivePost(slug);
   if (!post) notFound();
 
-  const [resource, more] = await Promise.all([post.show_signup ? getFeaturedResource() : Promise.resolve(null), listLivePosts(post.pillar)]);
+  const [resource, more, comments] = await Promise.all([
+    post.show_signup ? getFeaturedResource() : Promise.resolve(null),
+    listLivePosts(post.pillar),
+    post.allow_comments ? listApprovedComments(post.id) : Promise.resolve([]),
+  ]);
+  const url = `${SITE_URL}/blog/${post.slug}`;
+  const count = comments.reduce((n, c) => n + 1 + c.replies.length, 0);
   const related = more.filter((p) => p.id !== post.id).slice(0, 2);
   const pt = pillarTitle(post.pillar);
 
@@ -58,7 +67,16 @@ export default async function ArticlePage({ params }: Props) {
             {post.excerpt ? <p className="lede">{post.excerpt}</p> : null}
             <p className="art-meta">
               Victor Simz · <time dateTime={post.publish_at}>{formatDate(post.publish_at)}</time> · {readingMinutes(post.body)} min read
+              {post.allow_comments && count > 0 ? (
+                <>
+                  {" · "}
+                  <a href="#comments">
+                    {count} {count === 1 ? "comment" : "comments"}
+                  </a>
+                </>
+              ) : null}
             </p>
+            <ShareButtons url={url} title={post.title} />
           </header>
           {post.cover_url ? (
             <div className="wrap art-cover">
@@ -67,8 +85,46 @@ export default async function ArticlePage({ params }: Props) {
           ) : null}
           <div className="wrap">
             <div className="article" dangerouslySetInnerHTML={{ __html: renderMarkdown(post.body) }} />
+            <div className="art-end">
+              <p className="art-end-k">Found this useful? Pass it on.</p>
+              <ShareButtons url={url} title={post.title} />
+            </div>
           </div>
         </article>
+
+        {post.allow_comments ? (
+          <section id="comments" className="wrap comments" aria-labelledby="comments-h">
+            <h2 id="comments-h" className="serif">
+              {count > 0 ? `${count} ${count === 1 ? "comment" : "comments"}` : "Comments"}
+            </h2>
+            {comments.length > 0 ? (
+              <ol className="c-list">
+                {comments.map((c) => (
+                  <li key={c.id} className="c-item">
+                    <div className="c-head">
+                      <strong>{c.name}</strong>
+                      <time dateTime={c.created_at}>{formatDate(c.created_at)}</time>
+                    </div>
+                    <p className="c-body">{c.body}</p>
+                    {c.replies.map((r) => (
+                      <div key={r.id} className="c-reply">
+                        <div className="c-head">
+                          <strong>{r.name}</strong>
+                          {r.is_author ? <span className="c-badge">Author</span> : null}
+                          <time dateTime={r.created_at}>{formatDate(r.created_at)}</time>
+                        </div>
+                        <p className="c-body">{r.body}</p>
+                      </div>
+                    ))}
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="c-empty">No comments yet. Share your thoughts below.</p>
+            )}
+            <CommentForm slug={post.slug} />
+          </section>
+        ) : null}
 
         {resource ? <OfferSection resource={resource} eyebrow="Free workbook" /> : null}
 

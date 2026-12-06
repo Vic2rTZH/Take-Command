@@ -155,6 +155,10 @@ export default async function EditPost({ params, searchParams }: Props) {
               <input type="checkbox" name="show_signup" defaultChecked={p?.show_signup ?? true} />
               <span>Show the free Life Audit sign-up at the end of the article</span>
             </label>
+            <label className="check">
+              <input type="checkbox" name="allow_comments" defaultChecked={p?.allow_comments ?? true} />
+              <span>Allow comments (you approve each one before it appears)</span>
+            </label>
           </div>
         </div>
         <div className="actions">

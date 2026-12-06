@@ -2,8 +2,8 @@ import "server-only";
 import { db, dbConfigured } from "./supabase";
 import type { Post } from "./types";
 
-const COLUMNS = "id, slug, title, excerpt, body, cover_url, pillar, status, publish_at, show_signup, created_at, updated_at";
-const LIST_COLUMNS = "id, slug, title, excerpt, cover_url, pillar, status, publish_at, show_signup, created_at, updated_at";
+const COLUMNS = "id, slug, title, excerpt, body, cover_url, pillar, status, publish_at, show_signup, allow_comments, created_at, updated_at";
+const LIST_COLUMNS = "id, slug, title, excerpt, cover_url, pillar, status, publish_at, show_signup, allow_comments, created_at, updated_at";
 
 /** Live articles (published and past their publish time), newest first. */
 export async function listLivePosts(pillar?: string | null, limit?: number): Promise<Post[]> {

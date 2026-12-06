@@ -45,6 +45,7 @@ async function save(formData: FormData, intent: "save" | "publish" | "unpublish"
     status,
     publish_at: publishAt!,
     show_signup: formData.get("show_signup") === "on",
+    allow_comments: formData.get("allow_comments") === "on",
     updated_at: new Date().toISOString(),
   };
 

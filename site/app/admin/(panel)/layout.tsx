@@ -4,12 +4,14 @@ import Link from "next/link";
 import "../admin.css";
 import { signOut } from "../actions";
 import { requireAdmin } from "@/lib/auth";
+import { pendingCommentCount } from "@/lib/comments";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: { default: "Admin", template: "%s | Admin" }, robots: { index: false } };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const email = await requireAdmin();
+  const pending = await pendingCommentCount();
   return (
     <div className="adm">
       <aside className="adm-side">
@@ -21,6 +23,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <Link href="/admin">Overview</Link>
           <Link href="/admin/resources">Resources</Link>
           <Link href="/admin/blog">Blog</Link>
+          <Link href="/admin/comments">
+            Comments
+            {pending > 0 ? (
+              <span className="badge" aria-label={`${pending} waiting`}>
+                {pending}
+              </span>
+            ) : null}
+          </Link>
           <Link href="/admin/newsletter">Newsletter</Link>
           <Link href="/admin/subscribers">Subscribers</Link>
           <Link href="/" target="_blank">

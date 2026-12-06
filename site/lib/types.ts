@@ -42,6 +42,7 @@ export type Post = {
   status: PostStatus;
   publish_at: string;
   show_signup: boolean;
+  allow_comments: boolean;
   created_at: string;
   updated_at: string;
 };
@@ -50,4 +51,17 @@ export type BlogOverview = {
   counts: { live: number; scheduled: number; drafts: number; views: number };
   by_pillar: { pillar: string; live: number; recent: number; scheduled: number; drafts: number; views: number }[];
   top: { slug: string; title: string; pillar: string | null; publish_at: string; views: number }[];
+};
+
+export type CommentStatus = "pending" | "approved" | "rejected";
+
+export type Comment = {
+  id: string;
+  post_id: string;
+  parent_id: string | null;
+  name: string;
+  body: string;
+  status: CommentStatus;
+  is_author: boolean;
+  created_at: string;
 };
