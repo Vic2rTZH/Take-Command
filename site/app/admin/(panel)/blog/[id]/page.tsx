@@ -1,15 +1,18 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import FileField from "@/components/admin/FileField";
-import MarkdownEditor from "@/components/admin/MarkdownEditor";
+import VisualEditor from "@/components/admin/VisualEditor";
 import PendingButton from "@/components/admin/PendingButton";
-import { deletePost, publishPost, savePost, unpublishPost } from "../actions";
+import { deletePost, draftPostWithAI, publishPost, savePost, unpublishPost } from "../actions";
+import { PendingNotice } from "@/components/admin/PendingButton";
 import { dbConfigured } from "@/lib/supabase";
 import { getPostById, postState } from "@/lib/posts";
 import { PILLARS } from "@/lib/pillars";
 import { formatDateTime, toLusakaInput } from "@/lib/format";
 
 export const metadata = { title: "Edit article" };
+// AI drafting can take up to a couple of minutes for a long piece.
+export const maxDuration = 120;
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; saved?: string }> };
 
@@ -17,6 +20,7 @@ const SAVED: Record<string, string> = {
   save: "Saved.",
   publish: "Published.",
   unpublish: "Moved back to drafts. It is no longer on the site.",
+  ai: "AI draft ready. Read it through, check anything marked [check: …], make it yours, then publish.",
 };
 
 export default async function EditPost({ params, searchParams }: Props) {
@@ -63,6 +67,50 @@ export default async function EditPost({ params, searchParams }: Props) {
       <form className="form panel form-wide" action={savePost}>
         <input type="hidden" name="id" value={p?.id ?? ""} />
         <input type="hidden" name="status" value={p?.status ?? "draft"} />
+        {state === "draft" ? (
+          <details className="ai-box" open={isNew}>
+            <summary>✦ Draft with AI</summary>
+            <div className="ai-body">
+              <p className="hint" style={{ marginTop: 0 }}>
+                Writes a draft in the Take Command voice, within the pillar you choose below. Give a topic and key points, or paste text to work from (a video transcript, notes, an earlier piece). It never publishes: you edit, then publish.
+              </p>
+              <div className="row">
+                <div>
+                  <label htmlFor="ai_topic">Topic or working title</label>
+                  <input id="ai_topic" name="ai_topic" type="text" maxLength={300} placeholder="e.g. Who commands your attention?" />
+                </div>
+                <div>
+                  <label htmlFor="ai_length">Length</label>
+                  <select id="ai_length" name="ai_length" defaultValue="medium">
+                    <option value="short">Short, about 600 words</option>
+                    <option value="medium">Medium, about 900 words</option>
+                    <option value="long">Long, about 1,500 words</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label htmlFor="ai_points">Your key points</label>
+                <textarea id="ai_points" name="ai_points" maxLength={6000} placeholder={"One per line, e.g.\n- Attention is the first territory you command\n- Phones are designed to win it\n- Set your attention plan the night before"} />
+              </div>
+              <div>
+                <label htmlFor="ai_source">Or paste text to work from (optional)</label>
+                <textarea id="ai_source" name="ai_source" maxLength={60000} placeholder="A YouTube transcript, notes or an earlier piece. Your ideas and facts are kept; repetition is cut." />
+              </div>
+              {p?.body?.trim() ? (
+                <label className="check">
+                  <input type="checkbox" name="ai_replace" />
+                  <span>Replace the current title, excerpt and article</span>
+                </label>
+              ) : null}
+              <div className="actions">
+                <PendingButton formAction={draftPostWithAI} pendingText="Drafting… (up to a minute)" formNoValidate>
+                  ✦ Draft with AI
+                </PendingButton>
+              </div>
+              <PendingNotice text="Working. Please keep this page open." />
+            </div>
+          </details>
+        ) : null}
         <div>
           <label htmlFor="title">Title</label>
           <input id="title" name="title" type="text" required maxLength={200} defaultValue={p?.title ?? ""} />
@@ -93,7 +141,7 @@ export default async function EditPost({ params, searchParams }: Props) {
         </div>
         <div>
           <label htmlFor="body">Article</label>
-          <MarkdownEditor name="body" initial={p?.body ?? ""} />
+          <VisualEditor name="body" initial={p?.body ?? ""} />
         </div>
         <div className="row">
           <FileField kind="cover" name="cover_url" label="Cover image" accept="image/png,image/jpeg,image/webp" initial={p?.cover_url ?? null} hint="Landscape works best, about 1600 × 900. Used at the top of the article and in shared links." />
