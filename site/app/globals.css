@@ -207,3 +207,11 @@ a:hover { color: var(--orange-hi); }
 .article table { width: 100%; border-collapse: collapse; font-size: 16px; }
 .article th, .article td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; }
 .related { padding-top: clamp(40px, 6vw, 64px); display: flex; flex-direction: column; gap: 20px; }
+.pillars a { flex-shrink: 0; white-space: nowrap; }
+/* Phones: one row that scrolls sideways, with a fade on the right edge to show there is more. */
+@media (max-width: 640px) {
+  .pillars { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 22px; mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+  .pillars::-webkit-scrollbar { display: none; }
+  .pillars a { scroll-snap-align: start; }
+  .pillars a:last-child { margin-right: 32px; }
+}
