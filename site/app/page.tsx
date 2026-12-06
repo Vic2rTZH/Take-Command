@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { AboutSection, OfferSection, SeriesSection } from "@/components/Sections";
+import LatestPosts from "@/components/LatestPosts";
 import TrackView from "@/components/TrackView";
 import { getFeaturedResource } from "@/lib/resources";
 
@@ -42,6 +43,7 @@ export default async function Home() {
             <img src="/brand/speaker.jpg" alt="Victor Simz speaking to a room, one hand raised" width={800} height={800} />
           </div>
         </section>
+        <LatestPosts />
         {featured ? <OfferSection resource={featured} /> : null}
         <SeriesSection />
         <AboutSection />

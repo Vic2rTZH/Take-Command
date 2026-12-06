@@ -6,7 +6,7 @@ const COLUMNS = "id, slug, title, excerpt, body, cover_url, pillar, status, publ
 const LIST_COLUMNS = "id, slug, title, excerpt, cover_url, pillar, status, publish_at, show_signup, created_at, updated_at";
 
 /** Live articles (published and past their publish time), newest first. */
-export async function listLivePosts(pillar?: string | null): Promise<Post[]> {
+export async function listLivePosts(pillar?: string | null, limit?: number): Promise<Post[]> {
   if (!dbConfigured) return [];
   let q = db()
     .from("tc_posts")
@@ -15,6 +15,7 @@ export async function listLivePosts(pillar?: string | null): Promise<Post[]> {
     .lte("publish_at", new Date().toISOString())
     .order("publish_at", { ascending: false });
   if (pillar) q = q.eq("pillar", pillar);
+  if (limit) q = q.limit(limit);
   const { data, error } = await q;
   if (error) {
     console.error("listLivePosts failed", error.message);
