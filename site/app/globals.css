@@ -267,3 +267,7 @@ a:hover { color: var(--orange-hi); }
 .c-as strong { color: var(--ink-2); }
 .c-link { background: none; border: none; padding: 0; color: var(--orange); font: 600 14px var(--sans); cursor: pointer; min-height: 32px; }
 .c-actions { display: flex; justify-content: flex-end; align-items: center; gap: 16px; }
+.post-grid.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.post-grid.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) { .post-grid.c3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .post-grid.c2, .post-grid.c3 { grid-template-columns: 1fr; } }

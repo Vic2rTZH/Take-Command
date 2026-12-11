@@ -56,8 +56,11 @@ export default async function BlogPage({ searchParams }: Props) {
           ) : (
             <>
               <PostCard post={lead} lead />
-              {rest.length > 0 ? (
-                <div className="post-grid">
+              {/* Keep rows symmetrical: one older article uses the wide card; 2 or 4 sit in two columns; otherwise three. */}
+              {rest.length === 1 ? (
+                <PostCard post={rest[0]} lead />
+              ) : rest.length > 1 ? (
+                <div className={`post-grid ${rest.length === 2 || rest.length === 4 ? "c2" : "c3"}`}>
                   {rest.map((p) => (
                     <PostCard key={p.id} post={p} />
                   ))}
