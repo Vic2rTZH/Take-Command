@@ -1,6 +1,7 @@
 import "server-only";
 import { SITE_URL, TAGLINE } from "./site";
 import { emailHeader, LOGO_CID } from "./logo-inline";
+import { SIGNATURE_CID } from "./signature-inline";
 
 export type Brief = {
   id: string;
@@ -44,6 +45,7 @@ export function renderBrief(
   unsubscribeUrl: string,
   logoSrc = `cid:${LOGO_CID}`,
   article: BriefArticle | null = null,
+  signatureSrc = `cid:${SIGNATURE_CID}`,
 ) {
   const site = SITE_URL.replace(/^https?:\/\//, "");
   const no = b.issue_no ? `ISSUE ${b.issue_no}` : "";
@@ -75,7 +77,8 @@ ${
 <a href="${article.url}" style="display:inline-block;background:#ea9a23;color:#0b1320;font-weight:bold;font-size:15px;text-decoration:none;padding:12px 22px;border-radius:6px">Read the full article</a>`
     : ""
 }
-<p style="margin:26px 0 0;font-size:16px;line-height:1.6">Victor Simz</p>
+<p style="margin:26px 0 0"><img src="${signatureSrc}" width="180" height="96" alt="Signed, Victor Simz" style="display:block;width:180px;height:auto;border:0"></p>
+<p style="margin:4px 0 0;font-size:16px;line-height:1.6;color:#0b1320">Victor Simz</p>
 </td></tr>
 <tr><td style="padding:18px 28px;border-top:1px solid #e1e5eb;font-size:12px;line-height:1.6;color:#4a5362">${esc(TAGLINE)}<br>
 Free resources: <a href="${SITE_URL}/resources" style="color:#4a5362">${site}/resources</a><br>

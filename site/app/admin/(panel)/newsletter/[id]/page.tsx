@@ -48,7 +48,7 @@ export default async function IssuePage({ params, searchParams }: Props) {
   const posts = (postRows ?? []) as { id: string; title: string; slug: string; status: string; publish_at: string }[];
   const linked = posts.find((p) => p.id === b.post_id) ?? null;
   const article = linked ? { title: linked.title, url: `${SITE_URL}/blog/${linked.slug}` } : null;
-  const { html } = renderBrief({ ...b, ideas, questions: qs }, `${SITE_URL}/unsubscribe`, `${SITE_URL}/brand/vs-logo.png`, article);
+  const { html } = renderBrief({ ...b, ideas, questions: qs }, `${SITE_URL}/unsubscribe`, `${SITE_URL}/brand/vs-logo.png`, article, `${SITE_URL}/brand/signature-email.png`);
 
   return (
     <>

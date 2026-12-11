@@ -8,6 +8,7 @@ import { draftBrief, type BriefDraft } from "@/lib/ai";
 import { BRIEF_COLUMNS, briefProblems, oneClickUrl, renderBrief, unsubscribeUrl, type Brief, type BriefArticle } from "@/lib/brief";
 import { SITE_URL } from "@/lib/site";
 import { logoAttachment } from "@/lib/logo-inline";
+import { signatureAttachment } from "@/lib/signature-inline";
 
 function fields(formData: FormData) {
   const get = (k: string) => String(formData.get(k) || "").trim();
@@ -92,7 +93,7 @@ export async function sendTest(formData: FormData) {
   const { html, text } = renderBrief(b, `${SITE_URL}/unsubscribe`, undefined, art);
   const from = process.env.EMAIL_FROM;
   if (!process.env.RESEND_API_KEY || !from) redirect(`/admin/newsletter/${id}?error=${encodeURIComponent("Email is not configured.")}`);
-  const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({ from: from!, to: admin, subject: `[Test] ${b.subject || "The Take Command Brief"}`, html, text, attachments: [logoAttachment] });
+  const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({ from: from!, to: admin, subject: `[Test] ${b.subject || "The Take Command Brief"}`, html, text, attachments: [logoAttachment, signatureAttachment] });
   if (error) redirect(`/admin/newsletter/${id}?error=${encodeURIComponent(`Test email failed: ${error.message}`)}`);
   redirect(`/admin/newsletter/${id}?tested=1`);
 }
@@ -117,7 +118,7 @@ async function sendIssueTo(b: Brief, list: Recipient[], key: string, from: strin
       html,
       text,
       replyTo: process.env.EMAIL_REPLY_TO || undefined,
-      attachments: [logoAttachment],
+      attachments: [logoAttachment, signatureAttachment],
       headers: { "List-Unsubscribe": `<${oneClickUrl(sub.unsub_token)}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
     });
     if (error) failures.push(error.message);
