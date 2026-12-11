@@ -4,7 +4,7 @@ import { db, dbConfigured } from "@/lib/supabase";
 import { aiConfigured } from "@/lib/ai";
 import { BRIEF_COLUMNS, briefProblems, renderBrief, type Brief } from "@/lib/brief";
 import { SITE_URL } from "@/lib/site";
-import { aiDraft, broadcastIssue, deleteIssue, saveIssue, sendTest } from "../actions";
+import { aiDraft, broadcastIssue, deleteIssue, saveIssue, sendTest, sendToNewSubscribers } from "../actions";
 import PendingButton, { PendingNotice } from "@/components/admin/PendingButton";
 
 export const metadata = { title: "Newsletter issue" };
@@ -26,6 +26,16 @@ export default async function IssuePage({ params, searchParams }: Props) {
   const draft = b.status === "draft";
   const { count } = await supabase.from("tc_subscribers").select("id", { count: "exact", head: true }).eq("newsletter", true);
   const subs = count ?? 0;
+  // For a sent issue: newsletter subscribers who have not received it yet (e.g. joined after it went out).
+  let fresh = 0;
+  if (b.status === "sent") {
+    const [{ data: all }, { data: done }] = await Promise.all([
+      supabase.from("tc_subscribers").select("id").eq("newsletter", true),
+      supabase.from("tc_newsletter_sends").select("subscriber_id").eq("newsletter_id", b.id),
+    ]);
+    const got = new Set((done ?? []).map((d) => d.subscriber_id));
+    fresh = (all ?? []).filter((s) => !got.has(s.id)).length;
+  }
   const problems = briefProblems({ ...b, ideas, questions: qs });
   // The preview loads the logo from the site; sent emails carry it embedded.
   const { html } = renderBrief({ ...b, ideas, questions: qs }, `${SITE_URL}/unsubscribe`, `${SITE_URL}/brand/vs-logo.png`);
@@ -56,7 +66,7 @@ export default async function IssuePage({ params, searchParams }: Props) {
       {sp.tested ? <p className="notice">Test email sent to you.</p> : null}
       {sp.sent ? (
         <p className="notice">
-          Sent to {sp.sent} subscribers.{sp.failed ? ` ${sp.failed} could not be sent; check Resend for details.` : ""}
+          Sent to {sp.sent} {sp.extra ? "new " : ""}subscribers.{sp.failed ? ` ${sp.failed} could not be sent; check Resend for details.` : ""}
         </p>
       ) : null}
 
@@ -168,6 +178,27 @@ export default async function IssuePage({ params, searchParams }: Props) {
               ? `Sent to ${b.recipients ?? 0} subscribers on ${b.sent_at ? new Date(b.sent_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : ""}.`
               : "This issue is being sent."}
           </p>
+          {b.status === "sent" && fresh > 0 ? (
+            <form className="form resend" action={sendToNewSubscribers}>
+              <input type="hidden" name="id" value={b.id} />
+              <input type="hidden" name="expected" value={fresh} />
+              <h2 style={{ margin: 0 }}>Send to new subscribers</h2>
+              <p style={{ margin: 0, lineHeight: 1.55 }}>
+                {fresh} {fresh === 1 ? "subscriber has" : "subscribers have"} joined since this issue went out and {fresh === 1 ? "has" : "have"} not received it. People who already have it will not get it again.
+              </p>
+              <label className="check">
+                <input type="checkbox" name="confirm" />
+                <span>
+                  Send this issue to {fresh} new {fresh === 1 ? "subscriber" : "subscribers"}
+                </span>
+              </label>
+              <div className="actions">
+                <PendingButton formAction={sendToNewSubscribers} pendingText="Sending… keep this page open">
+                  Send to {fresh} new {fresh === 1 ? "subscriber" : "subscribers"}
+                </PendingButton>
+              </div>
+            </form>
+          ) : null}
           <iframe title="Email preview" srcDoc={html} sandbox="" style={{ width: "100%", maxWidth: 680, height: 1100, border: "none", borderRadius: 6, background: "#f3f5f8" }} />
         </section>
       )}

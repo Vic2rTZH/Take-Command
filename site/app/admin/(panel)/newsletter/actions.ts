@@ -77,6 +77,37 @@ export async function sendTest(formData: FormData) {
   redirect(`/admin/newsletter/${id}?tested=1`);
 }
 
+type Recipient = { id: string; email: string; unsub_token: string };
+
+/** Sends the issue to each recipient (about two a second, within Resend's limit) and records who received it. */
+async function sendIssueTo(b: Brief, list: Recipient[], key: string, from: string): Promise<{ sent: number; failures: string[] }> {
+  const resend = new Resend(key);
+  const supabase = db();
+  let sent = 0;
+  const failures: string[] = [];
+  for (const sub of list) {
+    const url = unsubscribeUrl(sub.unsub_token);
+    const { html, text } = renderBrief(b, url);
+    const { error } = await resend.emails.send({
+      from,
+      to: sub.email,
+      subject: b.subject,
+      html,
+      text,
+      replyTo: process.env.EMAIL_REPLY_TO || undefined,
+      attachments: [logoAttachment],
+      headers: { "List-Unsubscribe": `<${oneClickUrl(sub.unsub_token)}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
+    });
+    if (error) failures.push(error.message);
+    else {
+      sent += 1;
+      await supabase.from("tc_newsletter_sends").upsert({ newsletter_id: b.id, subscriber_id: sub.id }, { onConflict: "newsletter_id,subscriber_id", ignoreDuplicates: true });
+    }
+    await new Promise((r) => setTimeout(r, 550));
+  }
+  return { sent, failures };
+}
+
 export async function broadcastIssue(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") || "");
@@ -93,7 +124,7 @@ export async function broadcastIssue(formData: FormData) {
   if (!key || !from) back("Email is not configured.");
 
   const supabase = db();
-  const { data: subs, error: sErr } = await supabase.from("tc_subscribers").select("email, unsub_token").eq("newsletter", true);
+  const { data: subs, error: sErr } = await supabase.from("tc_subscribers").select("id, email, unsub_token").eq("newsletter", true);
   if (sErr) back(sErr.message);
   const list = subs ?? [];
   if (list.length === 0) back("There are no newsletter subscribers yet.");
@@ -103,27 +134,8 @@ export async function broadcastIssue(formData: FormData) {
   const { data: locked } = await supabase.from("tc_newsletters").update({ status: "sending" }).eq("id", id).eq("status", "draft").select("id");
   if (!locked || locked.length === 0) redirect(`/admin/newsletter/${id}`);
 
-  // Sent one at a time: batch sending does not support the embedded logo. About two per second keeps within Resend's rate limit.
-  const resend = new Resend(key);
-  let sent = 0;
-  const failures: string[] = [];
-  for (const sub of list) {
-    const url = unsubscribeUrl(sub.unsub_token);
-    const { html, text } = renderBrief(b, url);
-    const { error } = await resend.emails.send({
-      from: from!,
-      to: sub.email,
-      subject: b.subject,
-      html,
-      text,
-      replyTo: process.env.EMAIL_REPLY_TO || undefined,
-      attachments: [logoAttachment],
-      headers: { "List-Unsubscribe": `<${oneClickUrl(sub.unsub_token)}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
-    });
-    if (error) failures.push(error.message);
-    else sent += 1;
-    await new Promise((r) => setTimeout(r, 550));
-  }
+  // Sent one at a time: batch sending does not support the embedded logo.
+  const { sent, failures } = await sendIssueTo(b, list as Recipient[], key!, from!);
 
   if (sent === 0) {
     await supabase.from("tc_newsletters").update({ status: "draft" }).eq("id", id);
@@ -138,4 +150,41 @@ export async function deleteIssue(formData: FormData) {
   const id = String(formData.get("id") || "");
   await db().from("tc_newsletters").delete().eq("id", id).eq("status", "draft");
   redirect("/admin/newsletter");
+}
+
+/** Sends an already-sent issue to newsletter subscribers who have not received it (for example, people who joined later). */
+export async function sendToNewSubscribers(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") || "");
+  const expected = Number(formData.get("expected") || 0);
+  const back = (m: string): never => redirect(`/admin/newsletter/${id}?error=${encodeURIComponent(m)}`);
+  if (formData.get("confirm") !== "on") back("Tick the box to confirm the send.");
+
+  const supabase = db();
+  const { data } = await supabase.from("tc_newsletters").select(BRIEF_COLUMNS).eq("id", id).maybeSingle();
+  if (!data) redirect("/admin/newsletter");
+  const b = data as Brief;
+  if (b.status !== "sent") back("Only a sent issue can go to new subscribers.");
+
+  const from = process.env.EMAIL_FROM;
+  const key = process.env.RESEND_API_KEY;
+  if (!key || !from) back("Email is not configured.");
+
+  const [{ data: subs, error: sErr }, { data: done }] = await Promise.all([
+    supabase.from("tc_subscribers").select("id, email, unsub_token").eq("newsletter", true),
+    supabase.from("tc_newsletter_sends").select("subscriber_id").eq("newsletter_id", id),
+  ]);
+  if (sErr) back(sErr.message);
+  const received = new Set((done ?? []).map((d) => d.subscriber_id));
+  const list = ((subs ?? []) as Recipient[]).filter((s) => !received.has(s.id));
+  if (list.length === 0) back("Everyone subscribed has already received this issue.");
+  if (list.length !== expected) back(`The number of new subscribers changed to ${list.length}. Check and confirm again.`);
+
+  // Lock while sending so a double click cannot send twice.
+  const { data: locked } = await supabase.from("tc_newsletters").update({ status: "sending" }).eq("id", id).eq("status", "sent").select("id");
+  if (!locked || locked.length === 0) redirect(`/admin/newsletter/${id}`);
+  const { sent, failures } = await sendIssueTo(b, list, key!, from!);
+  await supabase.from("tc_newsletters").update({ status: "sent", recipients: (b.recipients ?? 0) + sent }).eq("id", id);
+  if (sent === 0) back(`Nothing was sent: ${failures[0] || "unknown error"}`);
+  redirect(`/admin/newsletter/${id}?sent=${sent}${failures.length ? `&failed=${list.length - sent}` : ""}&extra=1`);
 }

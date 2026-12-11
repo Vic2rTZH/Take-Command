@@ -117,3 +117,4 @@ label.mde-btn { display: inline-flex; align-items: center; margin: 0; font-weigh
 .cm-replybox summary { cursor: pointer; font-weight: 600; color: #f4b556; min-height: 40px; display: flex; align-items: center; }
 .adm-btn.sm { min-height: 36px; padding: 0 12px; font-size: 13px; justify-self: start; }
 .adm-nav .badge { margin-left: auto; background: #ea9a23; color: #0b1320; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 1px 8px; }
+.form.resend { max-width: 680px; margin: 0 0 18px; padding: 18px; border: 1px solid rgba(234, 154, 35, 0.55); border-radius: 8px; background: rgba(234, 154, 35, 0.06); }
