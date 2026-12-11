@@ -24,13 +24,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = await getLivePost(slug);
   if (!post) return { title: "Article not found" };
-  const images = post.cover_url ? [{ url: post.cover_url, alt: post.title }] : undefined;
+  // Prefer the small 1200 x 630 share copy; WhatsApp skips large images.
+  const shareUrl = post.og_image_url || post.cover_url;
+  const images = post.og_image_url
+    ? [{ url: post.og_image_url, width: 1200, height: 630, type: "image/jpeg", alt: post.title }]
+    : post.cover_url
+      ? [{ url: post.cover_url, alt: post.title }]
+      : undefined;
   return {
     title: post.title,
     description: post.excerpt || undefined,
     alternates: { canonical: `/blog/${post.slug}` },
     openGraph: { type: "article", title: post.title, description: post.excerpt || undefined, url: `/blog/${post.slug}`, siteName: SITE_NAME, publishedTime: post.publish_at, images },
-    twitter: { card: "summary_large_image", title: post.title, description: post.excerpt || undefined, images: post.cover_url ? [post.cover_url] : undefined },
+    twitter: { card: "summary_large_image", title: post.title, description: post.excerpt || undefined, images: shareUrl ? [shareUrl] : undefined },
   };
 }
 

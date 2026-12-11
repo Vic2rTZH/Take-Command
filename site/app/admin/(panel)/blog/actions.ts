@@ -41,6 +41,7 @@ async function save(formData: FormData, intent: "save" | "publish" | "unpublish"
     excerpt: String(formData.get("excerpt") || "").trim().slice(0, 400),
     body: body.slice(0, 200_000),
     cover_url: String(formData.get("cover_url") || "").trim() || null,
+    og_image_url: String(formData.get("cover_url") || "").trim() ? String(formData.get("og_image_url") || "").trim() || null : null,
     pillar,
     status,
     publish_at: publishAt!,

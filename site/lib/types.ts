@@ -38,6 +38,7 @@ export type Post = {
   excerpt: string;
   body: string;
   cover_url: string | null;
+  og_image_url: string | null;
   pillar: string | null;
   status: PostStatus;
   publish_at: string;

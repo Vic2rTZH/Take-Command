@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import FileField from "@/components/admin/FileField";
+import CoverField from "@/components/admin/CoverField";
 import VisualEditor from "@/components/admin/VisualEditor";
 import PendingButton from "@/components/admin/PendingButton";
 import { deletePost, draftPostWithAI, publishPost, savePost, unpublishPost } from "../actions";
@@ -144,7 +144,7 @@ export default async function EditPost({ params, searchParams }: Props) {
           <VisualEditor name="body" initial={p?.body ?? ""} />
         </div>
         <div className="row">
-          <FileField kind="cover" name="cover_url" label="Cover image" accept="image/png,image/jpeg,image/webp" initial={p?.cover_url ?? null} hint="Landscape works best, about 1600 × 900. Used at the top of the article and in shared links." />
+          <CoverField initialCover={p?.cover_url ?? null} initialShare={p?.og_image_url ?? null} />
           <div className="stack" style={{ gap: 18 }}>
             <div>
               <label htmlFor="publish_at">Publish date and time (Lusaka)</label>
