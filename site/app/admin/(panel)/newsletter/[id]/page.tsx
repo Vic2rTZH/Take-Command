@@ -11,6 +11,11 @@ export const metadata = { title: "Newsletter issue" };
 // Sending one email at a time to stay within the email provider's rate limit can take a while.
 export const maxDuration = 300;
 
+/** True if an article's publish time is still in the future. */
+function isScheduled(iso: string): boolean {
+  return new Date(iso).getTime() > Date.now();
+}
+
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> };
 
 export default async function IssuePage({ params, searchParams }: Props) {
@@ -38,7 +43,12 @@ export default async function IssuePage({ params, searchParams }: Props) {
   }
   const problems = briefProblems({ ...b, ideas, questions: qs });
   // The preview loads the logo from the site; sent emails carry it embedded.
-  const { html } = renderBrief({ ...b, ideas, questions: qs }, `${SITE_URL}/unsubscribe`, `${SITE_URL}/brand/vs-logo.png`);
+  // Articles for the "Linked article" choice: live ones, plus scheduled ones so a Brief can be prepared ahead.
+  const { data: postRows } = await supabase.from("tc_posts").select("id, title, slug, status, publish_at").eq("status", "published").order("publish_at", { ascending: false }).limit(50);
+  const posts = (postRows ?? []) as { id: string; title: string; slug: string; status: string; publish_at: string }[];
+  const linked = posts.find((p) => p.id === b.post_id) ?? null;
+  const article = linked ? { title: linked.title, url: `${SITE_URL}/blog/${linked.slug}` } : null;
+  const { html } = renderBrief({ ...b, ideas, questions: qs }, `${SITE_URL}/unsubscribe`, `${SITE_URL}/brand/vs-logo.png`, article);
 
   return (
     <>
@@ -80,12 +90,27 @@ export default async function IssuePage({ params, searchParams }: Props) {
                 <h2>AI assist</h2>
                 {aiConfigured ? (
                   <>
+                    <div>
+                      <label htmlFor="post_id">Article to draft from (optional)</label>
+                      <select id="post_id" name="post_id" defaultValue={b.post_id ?? ""}>
+                        <option value="">None: write from my notes</option>
+                        {posts.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.title}
+                            {isScheduled(p.publish_at) ? " (scheduled)" : ""}
+                          </option>
+                        ))}
+                      </select>
+                      <p className="hint" style={{ margin: "6px 0 0" }}>
+                        The AI condenses the article into the Brief, and the email gets a &ldquo;Read the full article&rdquo; button linking to it. Leave the notes empty to write fresh from the article.
+                      </p>
+                    </div>
                     <label htmlFor="notes" style={{ margin: 0 }}>
                       Topic, notes or changes you want
                     </label>
                     <textarea id="notes" name="notes" placeholder="e.g. Why most people plan their careers but not their lives. Or: make idea 2 shorter and sharper." />
                     <p className="hint" style={{ margin: 0 }}>
-                      If the issue already has text, the AI revises it. It never sends anything.
+                      With notes and existing text, the AI revises the issue. It never sends anything.
                     </p>
                     <div className="actions">
                       <PendingButton formAction={aiDraft} pendingText="Writing… about 20 seconds">

@@ -34,7 +34,7 @@ const TOOL = {
   },
 };
 
-export async function draftBrief(notes: string, current?: BriefDraft): Promise<{ ok: true; draft: BriefDraft } | { ok: false; message: string }> {
+export async function draftBrief(notes: string, current?: BriefDraft, article?: { title: string; body: string }): Promise<{ ok: true; draft: BriefDraft } | { ok: false; message: string }> {
   // Trim: a key pasted with a trailing space or line break makes the request fail before it is sent.
   const key = process.env.ANTHROPIC_API_KEY?.trim();
   if (!key) return { ok: false, message: "AI drafting is not set up. Add ANTHROPIC_API_KEY in Vercel." };
@@ -46,9 +46,14 @@ export async function draftBrief(notes: string, current?: BriefDraft): Promise<{
   }
 
   const hasCurrent = current && [current.subject, current.bluf, current.action, ...current.ideas, ...current.questions].some((x) => x.trim());
+  const source = article
+    ? `\n\nThis issue condenses the author's blog article "${article.title}". The email links to the full article, so distil its argument rather than summarising every section. Use only the article's ideas, examples and facts; add nothing new. The action must be something the reader can do this week.\n<<<ARTICLE\n${article.body.slice(0, 40000)}\nARTICLE>>>`
+    : "";
   const prompt = hasCurrent
-    ? `Here is the current draft as JSON:\n${JSON.stringify(current)}\n\nRevise it following these instructions from the author:\n${notes}`
-    : `Write this issue from the author's topic and notes:\n${notes}`;
+    ? `Here is the current draft as JSON:\n${JSON.stringify(current)}\n\nRevise it following these instructions from the author:\n${notes || "Rewrite it so it condenses the article below."}${source}`
+    : article
+      ? `Write this issue from the article below.${notes ? `\nThe author's notes: ${notes}` : ""}${source}`
+      : `Write this issue from the author's topic and notes:\n${notes}`;
 
   try {
     const res = await fetch("https://api.anthropic.com/v1/messages", {

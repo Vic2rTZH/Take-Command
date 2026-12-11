@@ -5,7 +5,7 @@ import { Resend } from "resend";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/supabase";
 import { draftBrief, type BriefDraft } from "@/lib/ai";
-import { BRIEF_COLUMNS, briefProblems, oneClickUrl, renderBrief, unsubscribeUrl, type Brief } from "@/lib/brief";
+import { BRIEF_COLUMNS, briefProblems, oneClickUrl, renderBrief, unsubscribeUrl, type Brief, type BriefArticle } from "@/lib/brief";
 import { SITE_URL } from "@/lib/site";
 import { logoAttachment } from "@/lib/logo-inline";
 
@@ -18,6 +18,21 @@ function fields(formData: FormData) {
     questions: [get("q1"), get("q2")].map((x) => x.slice(0, 400)),
     action: get("action").slice(0, 600),
   };
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const postIdOf = (formData: FormData) => {
+  const v = String(formData.get("post_id") || "");
+  return UUID_RE.test(v) ? v : null;
+};
+
+/** The live article an issue links to, for the email's "Read the full article" button. */
+async function articleFor(postId: string | null): Promise<(BriefArticle & { body: string; live: boolean }) | null> {
+  if (!postId) return null;
+  const { data } = await db().from("tc_posts").select("slug, title, body, status, publish_at").eq("id", postId).maybeSingle();
+  if (!data) return null;
+  const live = data.status === "published" && new Date(data.publish_at).getTime() <= Date.now();
+  return { title: data.title, url: `${SITE_URL}/blog/${data.slug}`, body: data.body, live };
 }
 
 export async function createIssue() {
@@ -42,7 +57,7 @@ export async function saveIssue(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") || "");
   await loadDraft(id);
-  const { error } = await db().from("tc_newsletters").update({ ...fields(formData), updated_at: new Date().toISOString() }).eq("id", id).eq("status", "draft");
+  const { error } = await db().from("tc_newsletters").update({ ...fields(formData), post_id: postIdOf(formData), updated_at: new Date().toISOString() }).eq("id", id).eq("status", "draft");
   if (error) redirect(`/admin/newsletter/${id}?error=${encodeURIComponent(error.message)}`);
   redirect(`/admin/newsletter/${id}?saved=1`);
 }
@@ -52,11 +67,15 @@ export async function aiDraft(formData: FormData) {
   const id = String(formData.get("id") || "");
   await loadDraft(id);
   const notes = String(formData.get("notes") || "").trim().slice(0, 4000);
-  if (!notes) redirect(`/admin/newsletter/${id}?error=${encodeURIComponent("Write a topic or some notes for the AI first.")}`);
+  const postId = postIdOf(formData);
+  const article = await articleFor(postId);
+  if (!notes && !article) redirect(`/admin/newsletter/${id}?error=${encodeURIComponent("Choose an article to draft from, or write a topic or some notes for the AI.")}`);
   const current: BriefDraft = fields(formData);
-  // Keep any unsaved edits before drafting.
-  await db().from("tc_newsletters").update({ ...current, updated_at: new Date().toISOString() }).eq("id", id).eq("status", "draft");
-  const result = await draftBrief(notes, current);
+  // Keep any unsaved edits (and the linked article) before drafting.
+  await db().from("tc_newsletters").update({ ...current, post_id: postId, updated_at: new Date().toISOString() }).eq("id", id).eq("status", "draft");
+  // With an article and no instructions, write fresh from the article rather than revising older text.
+  const fresh = article && !notes;
+  const result = await draftBrief(notes, fresh ? undefined : current, article ? { title: article.title, body: article.body } : undefined);
   if (!result.ok) redirect(`/admin/newsletter/${id}?error=${encodeURIComponent(result.message)}`);
   await db().from("tc_newsletters").update({ ...result.draft, updated_at: new Date().toISOString() }).eq("id", id).eq("status", "draft");
   redirect(`/admin/newsletter/${id}?drafted=1`);
@@ -67,9 +86,10 @@ export async function sendTest(formData: FormData) {
   const id = String(formData.get("id") || "");
   await loadDraft(id);
   const f = fields(formData);
-  await db().from("tc_newsletters").update({ ...f, updated_at: new Date().toISOString() }).eq("id", id).eq("status", "draft");
+  await db().from("tc_newsletters").update({ ...f, post_id: postIdOf(formData), updated_at: new Date().toISOString() }).eq("id", id).eq("status", "draft");
   const b = await loadDraft(id);
-  const { html, text } = renderBrief(b, `${SITE_URL}/unsubscribe`);
+  const art = await articleFor(b.post_id);
+  const { html, text } = renderBrief(b, `${SITE_URL}/unsubscribe`, undefined, art);
   const from = process.env.EMAIL_FROM;
   if (!process.env.RESEND_API_KEY || !from) redirect(`/admin/newsletter/${id}?error=${encodeURIComponent("Email is not configured.")}`);
   const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({ from: from!, to: admin, subject: `[Test] ${b.subject || "The Take Command Brief"}`, html, text, attachments: [logoAttachment] });
@@ -81,13 +101,15 @@ type Recipient = { id: string; email: string; unsub_token: string };
 
 /** Sends the issue to each recipient (about two a second, within Resend's limit) and records who received it. */
 async function sendIssueTo(b: Brief, list: Recipient[], key: string, from: string): Promise<{ sent: number; failures: string[] }> {
+  const art = await articleFor(b.post_id);
+  const article = art?.live ? { title: art.title, url: art.url } : null;
   const resend = new Resend(key);
   const supabase = db();
   let sent = 0;
   const failures: string[] = [];
   for (const sub of list) {
     const url = unsubscribeUrl(sub.unsub_token);
-    const { html, text } = renderBrief(b, url);
+    const { html, text } = renderBrief(b, url, undefined, article);
     const { error } = await resend.emails.send({
       from,
       to: sub.email,
@@ -118,6 +140,8 @@ export async function broadcastIssue(formData: FormData) {
   const b = await loadDraft(id);
   const problems = briefProblems(b);
   if (problems.length) back(`Save a complete issue first. ${problems.join(" ")}`);
+  const linked = await articleFor(b.post_id);
+  if (b.post_id && !linked?.live) back("The linked article is not live yet. Publish it first (or remove the link), so the button does not lead to a missing page.");
 
   const from = process.env.EMAIL_FROM;
   const key = process.env.RESEND_API_KEY;
