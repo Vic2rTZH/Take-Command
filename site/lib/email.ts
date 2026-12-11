@@ -99,6 +99,17 @@ export async function syncContact(email: string, name: string | null, newsletter
   }
 }
 
+/** Removes a person from the Resend contact list (used when a subscriber is deleted in the admin panel). */
+export async function removeContact(email: string): Promise<void> {
+  if (!apiKey) return;
+  try {
+    const { error } = await new Resend(apiKey).contacts.remove({ email });
+    if (error) console.warn("Resend contact not removed:", error.message);
+  } catch (e) {
+    console.warn("Resend contact removal failed", e);
+  }
+}
+
 export { SITE_NAME };
 
 /** Tells the site owner a new comment is waiting for approval. */

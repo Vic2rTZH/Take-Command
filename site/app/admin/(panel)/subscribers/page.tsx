@@ -1,4 +1,6 @@
 import { db, dbConfigured } from "@/lib/supabase";
+import PendingButton from "@/components/admin/PendingButton";
+import { deleteSubscriber } from "./actions";
 
 export const metadata = { title: "Subscribers" };
 
@@ -6,7 +8,8 @@ const PAGE = 200;
 
 type Row = { id: string; email: string; name: string | null; newsletter: boolean; created_at: string; tc_requests: { created_at: string; downloaded_at: string | null; tc_resources: { title: string } | null }[] };
 
-export default async function SubscribersPage() {
+export default async function SubscribersPage({ searchParams }: { searchParams: Promise<{ done?: string }> }) {
+  const { done } = await searchParams;
   if (!dbConfigured) {
     return (
       <>
@@ -43,6 +46,11 @@ export default async function SubscribersPage() {
         </a>
       </div>
       {error ? <p className="notice err">Could not load subscribers: {error.message}</p> : null}
+      {done ? (
+        <p className={`notice${done.startsWith("Error:") ? " err" : ""}`} role={done.startsWith("Error:") ? "alert" : "status"}>
+          {done.replace(/^Error:\s*/, "")}
+        </p>
+      ) : null}
       <div className="panel tbl-wrap">
         {rows.length === 0 ? (
           <p className="empty">No subscribers yet.</p>
@@ -56,6 +64,9 @@ export default async function SubscribersPage() {
                 <th>Resources requested</th>
                 <th>Downloaded</th>
                 <th>Newsletter</th>
+                <th>
+                  <span className="sr">Actions</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -70,6 +81,20 @@ export default async function SubscribersPage() {
                     <td>{titles.join(", ") || "Newsletter only"}</td>
                     <td>{titles.length === 0 ? "–" : downloaded ? "Yes" : "Not yet"}</td>
                     <td>{s.newsletter ? "Yes" : "No"}</td>
+                    <td className="del-cell">
+                      <details className="del">
+                        <summary aria-label={`Delete ${s.email}`}>Delete</summary>
+                        <form className="del-pop" action={deleteSubscriber}>
+                          <input type="hidden" name="id" value={s.id} />
+                          <p>
+                            Delete <strong>{s.email}</strong> permanently? Their workbook requests and newsletter history go too. This cannot be undone.
+                          </p>
+                          <PendingButton formAction={deleteSubscriber} pendingText="Deleting…" className="adm-btn danger sm">
+                            Delete permanently
+                          </PendingButton>
+                        </form>
+                      </details>
+                    </td>
                   </tr>
                 );
               })}

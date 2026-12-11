@@ -118,3 +118,12 @@ label.mde-btn { display: inline-flex; align-items: center; margin: 0; font-weigh
 .adm-btn.sm { min-height: 36px; padding: 0 12px; font-size: 13px; justify-self: start; }
 .adm-nav .badge { margin-left: auto; background: #ea9a23; color: #0b1320; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 1px 8px; }
 .form.resend { max-width: 680px; margin: 0 0 18px; padding: 18px; border: 1px solid rgba(234, 154, 35, 0.55); border-radius: 8px; background: rgba(234, 154, 35, 0.06); }
+/* subscriber delete */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.del-cell { width: 1%; white-space: nowrap; vertical-align: top; text-align: right; }
+.del-pop { text-align: left; }
+.del summary { list-style: none; cursor: pointer; color: #f0a3a3; font-weight: 600; font-size: 14px; min-height: 36px; display: inline-flex; align-items: center; padding: 0 6px; }
+.del summary::-webkit-details-marker { display: none; }
+.del[open] summary { color: #fff; }
+.del-pop { width: 260px; margin-top: 6px; white-space: normal; background: #0b1320; border: 1px solid rgba(240, 163, 163, 0.6); border-radius: 8px; padding: 12px; display: grid; gap: 10px; }
+.del-pop p { margin: 0; font-size: 14px; line-height: 1.5; word-break: break-word; }
