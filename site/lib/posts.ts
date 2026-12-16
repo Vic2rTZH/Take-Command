@@ -52,6 +52,7 @@ export async function getPostById(id: string): Promise<Post | null> {
   return (data as Post) ?? null;
 }
 
+/** Works for articles and podcast episodes. */
 export function postState(p: Pick<Post, "status" | "publish_at">): "draft" | "scheduled" | "live" {
   if (p.status !== "published") return "draft";
   return new Date(p.publish_at).getTime() > Date.now() ? "scheduled" : "live";

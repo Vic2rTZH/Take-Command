@@ -23,6 +23,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <Link href="/admin">Overview</Link>
           <Link href="/admin/resources">Resources</Link>
           <Link href="/admin/blog">Blog</Link>
+          <Link href="/admin/podcast">TC-Podcast</Link>
           <Link href="/admin/comments">
             Comments
             {pending > 0 ? (

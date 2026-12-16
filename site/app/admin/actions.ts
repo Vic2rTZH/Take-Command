@@ -33,11 +33,11 @@ function safeName(name: string): string {
 }
 
 /** Returns a one-time upload target so the browser can send the file straight to storage. */
-export async function createUploadTarget(kind: "cover" | "file" | "article", filename: string) {
+export async function createUploadTarget(kind: "cover" | "file" | "article" | "audio", filename: string) {
   await requireAdmin();
   const isPublic = kind !== "file";
   const bucket = isPublic ? PUBLIC_BUCKET : FILES_BUCKET;
-  const folder = kind === "cover" ? "covers" : kind === "article" ? "articles" : "resources";
+  const folder = kind === "cover" ? "covers" : kind === "article" ? "articles" : kind === "audio" ? "podcast" : "resources";
   const path = `${folder}/${Date.now()}-${safeName(filename)}`;
   const { data, error } = await db().storage.from(bucket).createSignedUploadUrl(path);
   if (error || !data) return { ok: false as const, message: error?.message || "Could not prepare the upload." };

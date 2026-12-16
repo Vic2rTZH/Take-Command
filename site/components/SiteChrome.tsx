@@ -1,8 +1,11 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import NewsletterForm from "./NewsletterForm";
+import { hasLiveEpisodes } from "@/lib/episodes";
 
-export function SiteHeader({ current, cta }: { current?: "home" | "resources" | "blog"; cta?: { href: string; label: string } }) {
+export async function SiteHeader({ current, cta }: { current?: "home" | "resources" | "blog" | "podcast"; cta?: { href: string; label: string } }) {
+  // The podcast joins the menu once its first episode is live.
+  const showPodcast = current === "podcast" || (await hasLiveEpisodes());
   return (
     <header className="wrap site-header">
       <Link href="/" className="brand" aria-label="Victor Simz, Take Command: home">
@@ -19,6 +22,11 @@ export function SiteHeader({ current, cta }: { current?: "home" | "resources" | 
         <Link className="navlink" href="/blog" aria-current={current === "blog" ? "page" : undefined}>
           Blog
         </Link>
+        {showPodcast ? (
+          <Link className="navlink" href="/podcast" aria-current={current === "podcast" ? "page" : undefined}>
+            TC-Podcast
+          </Link>
+        ) : null}
         {cta ? (
           <a className="btn small" href={cta.href}>
             {cta.label}

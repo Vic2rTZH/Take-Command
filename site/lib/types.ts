@@ -54,6 +54,23 @@ export type BlogOverview = {
   top: { slug: string; title: string; pillar: string | null; publish_at: string; views: number }[];
 };
 
+export type Episode = {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  audio_path: string;
+  duration_seconds: number | null;
+  pillar: string;
+  status: PostStatus;
+  publish_at: string;
+  created_at: string;
+  updated_at: string;
+};
+
+/** What the public podcast page needs; nothing internal. */
+export type PublicEpisode = Pick<Episode, "slug" | "title" | "summary" | "duration_seconds" | "pillar" | "publish_at"> & { audio_url: string };
+
 export type CommentStatus = "pending" | "approved" | "rejected";
 
 export type Comment = {

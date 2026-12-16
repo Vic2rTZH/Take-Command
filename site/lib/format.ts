@@ -19,6 +19,11 @@ export function formatDateTime(iso: string): string {
   return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: TZ }).format(new Date(iso));
 }
 
+/** "8 min", for cards and tables. */
+export function formatMinutes(seconds: number | null): string | null {
+  return seconds ? `${Math.max(1, Math.round(seconds / 60))} min` : null;
+}
+
 // Lusaka is UTC+2 all year (no daylight saving), so a fixed offset is exact.
 /** ISO time to the value a <input type="datetime-local"> expects, in Lusaka time. */
 export function toLusakaInput(iso: string): string {
