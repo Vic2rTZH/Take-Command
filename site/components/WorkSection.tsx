@@ -13,8 +13,8 @@ export default function WorkSection() {
   return (
     <section className="wrap section">
       <div className="series-head stack">
-        <p className="eyebrow">The work</p>
-        <h2 className="serif">Four ways in.</h2>
+        <p className="eyebrow">The Mission</p>
+        <h2 className="serif">Four Lines of Effort</h2>
       </div>
       <div className="series work">
         {WORK.map((w) => (
