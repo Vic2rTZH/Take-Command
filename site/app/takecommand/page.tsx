@@ -65,6 +65,13 @@ export default function LaunchPage() {
               <h2 className="serif">Be first through the door.</h2>
               <p className="lede">The people on this list hear first, get the first chance at a masterclass place, and help decide what gets built next.</p>
               <p className="quote">AI gives options. You give orders.</p>
+              <figure className="pb-cover">
+                <img src="/brand/tc-playbook-cover.webp" alt="Cover of Take Command, The Playbook: Leading Self and Others in the Age of AI, 2027 edition, by Victor Simz" width={720} height={1080} loading="lazy" />
+                <figcaption>
+                  <strong>The Playbook, 2027 edition</strong>
+                  <span>Released online, one short lesson at a time, from 29 March. Tick Playbook access to be told when it opens.</span>
+                </figcaption>
+              </figure>
             </div>
             <LaunchForm />
           </div>
