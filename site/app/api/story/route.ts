@@ -34,6 +34,7 @@ export async function POST(request: Request) {
     if (!/^[a-z][a-z0-9+.-]*:/i.test(link)) link = `https://${link}`;
     if (!/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(link) || link.length > 500) return fail("Please check the link. It should look like https://example.com", 400);
   }
+  if (body.mayUse !== true) return fail("Please tick the box to give permission for your story to be used.", 400);
   const files = (Array.isArray(body.files) ? body.files : []).map((f) => ({ name: String(f?.name ?? "").slice(-150), size: Number(f?.size) }));
   const problem = fileProblem(files);
   if (problem) return fail(problem, 400);
@@ -52,7 +53,7 @@ export async function POST(request: Request) {
   const stored = files.map((f, i) => ({ name: f.name, path: `${id}/${i + 1}.${extOf(f.name)}`, type: FILE_TYPES[extOf(f.name)] }));
   const { data, error } = await supabase
     .from("tc_stories")
-    .insert({ id, title, body: story, link: link || null, name, email, may_use: body.mayUse === true, files: stored.map(({ name, path }) => ({ name, path })) })
+    .insert({ id, title, body: story, link: link || null, name, email, may_use: true, files: stored.map(({ name, path }) => ({ name, path })) })
     .select("send_key")
     .single();
   if (error || !data) return fail("Something went wrong. Please try again.", 500);

@@ -127,8 +127,8 @@ export default function StoryForm() {
               </label>
             </div>
             <label className="mu-check">
-              <input type="checkbox" name="mayUse" />
-              <span>You may use this in a documentary, article or post. If you leave this empty, I will ask you first.</span>
+              <input type="checkbox" name="mayUse" required />
+              <span>I give permission for this story, and anything I attach, to be used in The Z Historian&apos;s documentaries, articles, posts and virtual museum.</span>
             </label>
             <div className="hp" aria-hidden="true">
               <label>
