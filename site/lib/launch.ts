@@ -5,7 +5,7 @@ export const APP_NAME = "Take Command App";
 export const LAUNCH_STEPS = [
   { when: "18 January", title: "Take Command in Practice", text: "The first video: how to turn a vague ambition into something you can plan for. A new one every month." },
   { when: "20 March", title: "The live masterclass", text: "Ninety minutes online. Bring one real goal and leave with an end state and a 90-day priority." },
-  { when: "From 29 March", title: "The Playbook", text: "The Take Command method in short lessons. Each one ends with something you have made, not just read." },
+  { when: "From 31 March", title: "The Playbook", text: "The Take Command method in short lessons. Each one ends with something you have made, not just read." },
   { when: "Later", title: `The ${APP_NAME}`, text: "One place for your goals, daily check-in and weekly review. It is being planned now, and this list will help shape it." },
 ] as const;
 
