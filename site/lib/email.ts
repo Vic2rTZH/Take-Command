@@ -2,6 +2,7 @@ import "server-only";
 import { Resend } from "resend";
 import { CONTACT_EMAIL, SITE_NAME, SITE_URL, TAGLINE } from "./site";
 import type { Story } from "./stories";
+import type { Enquiry } from "./enquiries";
 import { emailHeader, logoAttachment } from "./logo-inline";
 
 const apiKey = process.env.RESEND_API_KEY;
@@ -218,6 +219,35 @@ ${row("From", `${s.name}, ${s.email}`)}${s.link ? row("Link", s.link) : ""}${row
     html,
     text,
     replyTo: s.email,
+    attachments: [logoAttachment],
+  });
+  return error ? { ok: false, error: error.message } : { ok: true };
+}
+
+/** Tells Victor a speaking or training enquiry has arrived. Replying goes straight to the person who sent it. */
+export async function sendEnquiryNotice(q: Enquiry): Promise<{ ok: boolean; error?: string }> {
+  if (!apiKey || !from) return { ok: false, error: "Email is not configured" };
+  const admin = `${SITE_URL}/admin/enquiries#q-${q.id}`;
+  const facts: [string, string][] = [["From", `${q.name}, ${q.email}`], ["Organisation", q.organisation], ["Looking for", q.kind], ["When", q.event_date ?? "Not given"]];
+  const html = `<!doctype html><html><body style="margin:0;background:#f3f5f8;font-family:Arial,Helvetica,sans-serif;color:#0b1320">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f5f8;padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:8px;overflow:hidden">
+${emailHeader("NEW ENQUIRY")}
+<tr><td style="padding:28px">
+${facts.map(([k, v]) => `<p style="margin:0 0 8px;font-size:15px;line-height:1.5"><strong>${k}:</strong> ${escapeHtml(v)}</p>`).join("")}
+<p style="margin:18px 0 20px;font-size:16px;line-height:1.6;white-space:pre-wrap">${escapeHtml(q.message)}</p>
+<p style="margin:0"><a href="${admin}" style="display:inline-block;background:#ea9a23;color:#0b1320;font-weight:bold;font-size:15px;text-decoration:none;padding:14px 26px;border-radius:6px">Open it in your admin</a></p>
+</td></tr>
+<tr><td style="padding:18px 28px;border-top:1px solid #e1e5eb;font-size:12px;line-height:1.5;color:#4a5362">Reply to this email to write back to the sender.</td></tr>
+</table></td></tr></table></body></html>`;
+  const text = `${facts.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\n${q.message}\n\nOpen it: ${admin}\n\nReply to this email to write back to the sender.`;
+  const { error } = await new Resend(apiKey).emails.send({
+    from,
+    to: CONTACT_EMAIL,
+    subject: `Enquiry: ${q.kind}, ${q.organisation}`.replace(/\s+/g, " "),
+    html,
+    text,
+    replyTo: q.email,
     attachments: [logoAttachment],
   });
   return error ? { ok: false, error: error.message } : { ok: true };

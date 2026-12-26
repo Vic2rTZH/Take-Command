@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import SignupForm from "./SignupForm";
+import EnquiryForm from "./EnquiryForm";
 import { CONTACT_EMAIL, SERIES } from "@/lib/site";
 import { resourceMeta } from "@/lib/format";
 import type { Resource } from "@/lib/types";
@@ -72,6 +73,7 @@ export function AboutSection() {
             <p>
               Training, workshops and advisory in leadership, strategy, systems thinking and AI: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
             </p>
+            <EnquiryForm />
           </div>
         </div>
       </div>

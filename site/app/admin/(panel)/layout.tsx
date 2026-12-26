@@ -6,13 +6,14 @@ import { signOut } from "../actions";
 import { requireAdmin } from "@/lib/auth";
 import { pendingCommentCount } from "@/lib/comments";
 import { unreadStoryCount } from "@/lib/stories";
+import { unreadEnquiryCount } from "@/lib/enquiries";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: { default: "Admin", template: "%s | Admin" }, robots: { index: false } };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const email = await requireAdmin();
-  const [pending, stories] = await Promise.all([pendingCommentCount(), unreadStoryCount()]);
+  const [pending, stories, enquiries] = await Promise.all([pendingCommentCount(), unreadStoryCount(), unreadEnquiryCount()]);
   return (
     <div className="adm">
       <aside className="adm-side">
@@ -30,6 +31,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             {pending > 0 ? (
               <span className="badge" aria-label={`${pending} waiting`}>
                 {pending}
+              </span>
+            ) : null}
+          </Link>
+          <Link href="/admin/enquiries">
+            Enquiries
+            {enquiries > 0 ? (
+              <span className="badge" aria-label={`${enquiries} new`}>
+                {enquiries}
               </span>
             ) : null}
           </Link>
