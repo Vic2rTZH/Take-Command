@@ -3,13 +3,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import NewsletterForm from "@/components/NewsletterForm";
+import StoryForm from "@/components/StoryForm";
 import TrackView from "@/components/TrackView";
 import VideoPlayer from "@/components/VideoPlayer";
 import { formatDate } from "@/lib/format";
 import { MUSEUM, countdown, daysUntil } from "@/lib/launch";
 import { TZH_CATEGORY } from "@/lib/pillars";
 import { listLivePosts } from "@/lib/posts";
-import { CONTACT_EMAIL, Z_HISTORIAN_PATH, Z_HISTORIAN_URL } from "@/lib/site";
+import { Z_HISTORIAN_PATH, Z_HISTORIAN_URL } from "@/lib/site";
 import { listVideos } from "@/lib/youtube";
 
 export const dynamic = "force-dynamic";
@@ -151,9 +152,7 @@ export default async function ZHistorianPage() {
             <h2 className="serif">Know a story worth telling?</h2>
             <p>A person, a place, a photograph, a family account. If it belongs in our history, I would like to hear about it.</p>
           </div>
-          <a className="btn ghost" href={`mailto:${CONTACT_EMAIL}?subject=A%20story%20for%20The%20Z%20Historian`}>
-            Send me the story
-          </a>
+          <StoryForm />
           </div>
         </section>
       </main>

@@ -8,6 +8,7 @@ export const dbConfigured = Boolean(url && serviceKey);
 
 export const FILES_BUCKET = "tc-files";
 export const PUBLIC_BUCKET = "tc-public";
+export const STORIES_BUCKET = "tc-stories";
 
 let client: SupabaseClient | null = null;
 

@@ -128,3 +128,7 @@ label.mde-btn { display: inline-flex; align-items: center; margin: 0; font-weigh
 .del[open] summary { color: #fff; }
 .del-pop { width: 260px; margin-top: 6px; white-space: normal; background: #0b1320; border: 1px solid rgba(240, 163, 163, 0.6); border-radius: 8px; padding: 12px; display: grid; gap: 10px; }
 .del-pop p { margin: 0; font-size: 14px; line-height: 1.5; word-break: break-word; }
+.story-item { margin-bottom: 16px; }
+.story-item a { color: #f4b556; overflow-wrap: anywhere; }
+.story-body { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; max-width: 75ch; }
+.story-acts { display: flex; align-items: center; gap: 16px; margin-top: 12px; }

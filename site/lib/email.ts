@@ -1,6 +1,7 @@
 import "server-only";
 import { Resend } from "resend";
-import { SITE_NAME, SITE_URL, TAGLINE } from "./site";
+import { CONTACT_EMAIL, SITE_NAME, SITE_URL, TAGLINE } from "./site";
+import type { Story } from "./stories";
 import { emailHeader, logoAttachment } from "./logo-inline";
 
 const apiKey = process.env.RESEND_API_KEY;
@@ -188,4 +189,36 @@ ${emailHeader("TAKE COMMAND")}
   const { error } = await resend.emails.send({ from, to: d.to, subject: `New comment on "${d.postTitle}"`, html, text, attachments: [logoAttachment] });
   if (error) return { ok: false, error: error.message };
   return { ok: true };
+}
+
+/** Tells Victor a story has arrived. Replying goes straight to the person who sent it. */
+export async function sendStoryNotice(s: Story): Promise<{ ok: boolean; error?: string }> {
+  if (!apiKey || !from) return { ok: false, error: "Email is not configured" };
+  const admin = `${SITE_URL}/admin/stories#s-${s.id}`;
+  const use = s.may_use ? "Yes, they are happy for it to be used." : "Not given. Ask before using it.";
+  const files = s.files.length ? `${s.files.length} attached: ${s.files.map((f) => f.name).join(", ")}` : "None";
+  const row = (k: string, v: string) => `<p style="margin:0 0 8px;font-size:14px;line-height:1.5"><strong>${k}:</strong> ${escapeHtml(v)}</p>`;
+  const html = `<!doctype html><html><body style="margin:0;background:#f3f5f8;font-family:Arial,Helvetica,sans-serif;color:#0b1320">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f5f8;padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:8px;overflow:hidden">
+${emailHeader("A STORY HAS ARRIVED")}
+<tr><td style="padding:28px">
+<p style="margin:0 0 14px;font-family:Georgia,serif;font-size:22px;font-weight:bold;line-height:1.3">${escapeHtml(s.title)}</p>
+<p style="margin:0 0 20px;font-size:16px;line-height:1.6;white-space:pre-wrap">${escapeHtml(s.body)}</p>
+${row("From", `${s.name}, ${s.email}`)}${s.link ? row("Link", s.link) : ""}${row("Files", files)}${row("Permission to use", use)}
+<p style="margin:20px 0 0"><a href="${admin}" style="display:inline-block;background:#0d2821;color:#ffffff;font-weight:bold;font-size:15px;text-decoration:none;padding:14px 26px;border-radius:6px">Open it in your admin</a></p>
+</td></tr>
+<tr><td style="padding:18px 28px;border-top:1px solid #e1e5eb;font-size:12px;line-height:1.5;color:#4a5362">Reply to this email to write back to the sender. Only open links and files you were expecting or trust.</td></tr>
+</table></td></tr></table></body></html>`;
+  const text = `${s.title}\n\n${s.body}\n\nFrom: ${s.name}, ${s.email}\n${s.link ? `Link: ${s.link}\n` : ""}Files: ${files}\nPermission to use: ${use}\n\nOpen it: ${admin}\n\nReply to this email to write back to the sender.`;
+  const { error } = await new Resend(apiKey).emails.send({
+    from,
+    to: CONTACT_EMAIL,
+    subject: `Story: ${s.title.replace(/\s+/g, " ")}`,
+    html,
+    text,
+    replyTo: s.email,
+    attachments: [logoAttachment],
+  });
+  return error ? { ok: false, error: error.message } : { ok: true };
 }
