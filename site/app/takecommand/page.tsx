@@ -69,7 +69,7 @@ export default function LaunchPage() {
                 <img src="/brand/tc-playbook-cover.webp" alt="Cover of Take Command, The Playbook: Leading Self and Others in the Age of AI, 2027 edition, by Victor Simz" width={720} height={1080} loading="lazy" />
                 <figcaption>
                   <strong>The Playbook, 2027 edition</strong>
-                  <span>Released online, one short lesson at a time, from 29 March. Tick Playbook access to be told when it opens.</span>
+                  <span>Released online, one short lesson at a time, from 31 March. Tick Playbook access to be told when it opens.</span>
                 </figcaption>
               </figure>
             </div>
