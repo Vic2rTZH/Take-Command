@@ -370,3 +370,4 @@ a:hover { color: var(--orange-hi); }
 @media (max-width: 900px) { .zh-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .zh-pair { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .zh-grid { grid-template-columns: 1fr; } .zh-play { width: 64px; height: 64px; } }
+.lede.mission { max-width: none; }
