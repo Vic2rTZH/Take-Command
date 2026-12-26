@@ -11,7 +11,7 @@ export const LAUNCH_STEPS = [
 
 export const INTERESTS = [
   { code: "masterclass", label: "The live masterclass" },
-  { code: "playbook", label: "The Playbook lessons" },
+  { code: "playbook", label: "Playbook access" },
   { code: "app", label: `The ${APP_NAME}` },
 ] as const;
 export const INTEREST_CODES: string[] = INTERESTS.map((i) => i.code);
