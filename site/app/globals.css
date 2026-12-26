@@ -363,11 +363,17 @@ a:hover { color: var(--orange-hi); }
 .zh-grid h3 { margin: 0; font-size: 19px; line-height: 1.3; }
 .zh-grid a:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
 .zh-grid time { font-size: 14px; color: #57635c; }
-.zh-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-.zh-pair > div { background: #0d2821; border: 1px solid rgba(217, 180, 91, 0.4); border-radius: 8px; padding: clamp(24px, 4vw, 40px); display: flex; flex-direction: column; gap: 12px; }
-.zh-pair h2 { font-size: clamp(26px, 3vw, 34px); line-height: 1.15; }
-.zh-pair p:not(.eyebrow) { margin: 0; font-size: 17px; line-height: 1.6; color: var(--ink-2); }
+.zh-museum { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 4vw, 48px); align-items: center; }
+.zh-museum figure { margin: 0; position: relative; }
+.zh-museum img { display: block; width: 100%; height: auto; border-radius: 8px; border: 2px solid var(--zh-gold); }
+.zh-museum figcaption { position: absolute; left: 12px; bottom: 12px; background: rgba(6, 16, 14, 0.82); color: #fff; font-size: 13px; padding: 4px 10px; border-radius: 4px; }
+.zh-museum > div { display: flex; flex-direction: column; gap: 14px; }
+.zh-museum h2, .zh-story h2 { font-size: clamp(28px, 3.4vw, 40px); line-height: 1.12; }
+.zh-museum p:not(.eyebrow), .zh-story p:not(.eyebrow) { margin: 0; font-size: 17px; line-height: 1.6; color: var(--ink-2); }
+.zh-museum p.zh-note:not(.eyebrow) { font-size: 14px; color: var(--ink-4); }
+.zh-story { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 40px; padding-bottom: clamp(48px, 7vw, 88px); }
+.zh-story > div { flex: 1 1 420px; min-width: 0; max-width: 680px; display: flex; flex-direction: column; gap: 12px; }
 @media (max-width: 900px) { .zh-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 760px) { .zh-pair { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .zh-museum { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .zh-grid { grid-template-columns: 1fr; } .zh-play { width: 64px; height: 64px; } }
 .lede.mission { max-width: none; }

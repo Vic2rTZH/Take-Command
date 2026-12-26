@@ -5,6 +5,7 @@ import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import TrackView from "@/components/TrackView";
 import VideoPlayer from "@/components/VideoPlayer";
 import { formatDate } from "@/lib/format";
+import { MUSEUM, countdown, daysUntil } from "@/lib/launch";
 import { TZH_CATEGORY } from "@/lib/pillars";
 import { listLivePosts } from "@/lib/posts";
 import { CONTACT_EMAIL, Z_HISTORIAN_PATH, Z_HISTORIAN_URL } from "@/lib/site";
@@ -28,6 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ZHistorianPage() {
   const [videos, posts] = await Promise.all([listVideos(7), listLivePosts(TZH_CATEGORY.key, 3)]);
   const [latest, ...more] = videos;
+  const museumDays = daysUntil(MUSEUM.day);
   // Full rows of three only, so the grid stays symmetrical.
   const grid = more.slice(0, more.length - (more.length % 3));
 
@@ -120,20 +122,31 @@ export default async function ZHistorianPage() {
           </section>
         ) : null}
 
-        <section className="wrap section zh-pair">
+        <section className="wrap section zh-museum" aria-labelledby="zh-museum-h">
+          <figure>
+            <img src="/brand/tzh-museum.webp" alt="Illustration of the museum entrance: visitors on the steps of a columned building" loading="lazy" width={960} height={543} />
+            <figcaption>Artist&apos;s impression</figcaption>
+          </figure>
           <div>
-            <p className="eyebrow">In progress</p>
-            <h2 className="serif">The virtual museum</h2>
-            <p>A place to walk through Zambia&apos;s history online. It is being rebuilt now and will open here.</p>
+            <p className="eyebrow">{MUSEUM.showDate && museumDays >= 0 ? `Opening 13 June 2027 · ${countdown(museumDays)}` : "Opening in 2027"}</p>
+            <h2 id="zh-museum-h" className="serif">
+              The Virtual Zambian Military Museum
+            </h2>
+            <p>Walk through the story of Zambia&apos;s defence forces, room by room, on your phone or computer.</p>
+            {MUSEUM.showDate ? <p>We plan to open the doors on {MUSEUM.dayLabel}. Join the Dispatch below and you will be told first.</p> : <p>Join the Dispatch below and you will be told first.</p>}
+            <p className="zh-note">An independent educational project. It is not an official Defence Force site.</p>
           </div>
+        </section>
+
+        <section className="wrap zh-story">
           <div>
             <p className="eyebrow">Your part</p>
             <h2 className="serif">Know a story worth telling?</h2>
             <p>A person, a place, a photograph, a family account. If it belongs in our history, I would like to hear about it.</p>
-            <a className="readmore" href={`mailto:${CONTACT_EMAIL}?subject=A%20story%20for%20The%20Z%20Historian`}>
-              Send me the story <span aria-hidden="true">→</span>
-            </a>
           </div>
+          <a className="btn ghost" href={`mailto:${CONTACT_EMAIL}?subject=A%20story%20for%20The%20Z%20Historian`}>
+            Send me the story
+          </a>
         </section>
       </main>
       <SiteFooter letter="dispatch" />

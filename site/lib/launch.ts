@@ -16,11 +16,15 @@ export const INTERESTS = [
 ] as const;
 export const INTEREST_CODES: string[] = INTERESTS.map((i) => i.code);
 
-/** Whole days until launch day in Lusaka time (UTC+2 all year). Negative once it has passed. */
-export function daysToLaunch(now = new Date()): number {
+/** Whole days until a date in Lusaka time (UTC+2 all year). Negative once it has passed. */
+export const daysToLaunch = (now = new Date()) => daysUntil(LAUNCH_DAY, now);
+export function daysUntil(day: string, now = new Date()): number {
   const today = new Date(now.getTime() + 2 * 3600_000).toISOString().slice(0, 10);
-  return Math.round((Date.parse(LAUNCH_DAY) - Date.parse(today)) / 864e5);
+  return Math.round((Date.parse(day) - Date.parse(today)) / 864e5);
 }
 export function countdown(days: number): string {
   return days > 1 ? `${days} days to go` : days === 1 ? "Tomorrow" : "Today";
 }
+
+/** The Virtual Zambian Military Museum. While showDate is false the page says "Opening in 2027" with no date or countdown. */
+export const MUSEUM = { day: "2027-06-13", dayLabel: "Defence Force Day, 13 June 2027", showDate: true };
