@@ -21,7 +21,7 @@ export default async function SubscribersPage({ searchParams }: { searchParams: 
     );
   }
   const supabase = db();
-  const [{ count: total }, { count: newsletter }, { data, error }] = await Promise.all([
+  const [{ count: total }, { count: newsletter }, { data, error }, { data: dispatchData, count: dispatchCount }] = await Promise.all([
     supabase.from("tc_subscribers").select("id", { count: "exact", head: true }),
     supabase.from("tc_subscribers").select("id", { count: "exact", head: true }).eq("newsletter", true),
     supabase
@@ -29,7 +29,9 @@ export default async function SubscribersPage({ searchParams }: { searchParams: 
       .select("id, email, name, newsletter, created_at, tc_requests(created_at, downloaded_at, tc_resources(title))")
       .order("created_at", { ascending: false })
       .limit(PAGE),
+    supabase.from("tc_dispatch_list").select("id, email, created_at", { count: "exact" }).eq("subscribed", true).order("created_at", { ascending: false }).limit(PAGE),
   ]);
+  const dispatch = dispatchData ?? [];
   const rows = (data ?? []) as unknown as Row[];
 
   return (
@@ -38,7 +40,7 @@ export default async function SubscribersPage({ searchParams }: { searchParams: 
         <div>
           <h1>Subscribers</h1>
           <p className="adm-sub">
-            {(total ?? 0).toLocaleString("en-GB")} people, {(newsletter ?? 0).toLocaleString("en-GB")} opted in to the newsletter.
+            {(total ?? 0).toLocaleString("en-GB")} people, {(newsletter ?? 0).toLocaleString("en-GB")} opted in to The Take Command Brief.
           </p>
         </div>
         <a className="adm-btn quiet" href="/admin/subscribers/export">
@@ -103,6 +105,28 @@ export default async function SubscribersPage({ searchParams }: { searchParams: 
         )}
       </div>
       {(total ?? 0) > PAGE ? <p className="adm-sub">Showing the latest {PAGE}. Download the CSV for the full list.</p> : null}
+      <section className="panel tbl-wrap" style={{ marginTop: 24 }}>
+        <h2>The Z Historian Dispatch</h2>
+        <p className="adm-sub">{(dispatchCount ?? 0).toLocaleString("en-GB")} on this separate list. They do not receive The Take Command Brief unless they joined it too.</p>
+        {dispatch.length > 0 ? (
+          <table className="tbl">
+            <thead>
+              <tr>
+                <th>Joined</th>
+                <th>Email</th>
+              </tr>
+            </thead>
+            <tbody>
+              {dispatch.map((d) => (
+                <tr key={d.id}>
+                  <td style={{ whiteSpace: "nowrap" }}>{new Date(d.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</td>
+                  <td>{d.email}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : null}
+      </section>
     </>
   );
 }

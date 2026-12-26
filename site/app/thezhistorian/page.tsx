@@ -136,7 +136,7 @@ export default async function ZHistorianPage() {
           </div>
         </section>
       </main>
-      <SiteFooter />
+      <SiteFooter letter="dispatch" />
     </div>
   );
 }
