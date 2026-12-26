@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { draftArticle } from "@/lib/ai";
 import { requireAdmin } from "@/lib/auth";
 import { fromLusakaInput } from "@/lib/format";
-import { isPillar, pillarTitle } from "@/lib/pillars";
+import { isArticleCategory, isPillar, pillarTitle } from "@/lib/pillars";
 import { db } from "@/lib/supabase";
 
 const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -23,7 +23,7 @@ async function save(formData: FormData, intent: "save" | "publish" | "unpublish"
 
   if (!title) fail("Add a title.");
   if (!SLUG_RE.test(slug)) fail("The web address can use lowercase letters, numbers and hyphens only.");
-  if (pillar && !isPillar(pillar)) fail("Choose one of the six pillars.");
+  if (pillar && !isArticleCategory(pillar)) fail("Choose a pillar or Zambian History.");
 
   let status = String(formData.get("status") || "draft");
   if (intent === "publish") status = "published";
@@ -100,7 +100,7 @@ export async function draftPostWithAI(formData: FormData) {
   const source = String(formData.get("ai_source") || "").trim().slice(0, 60000);
   const words = LENGTHS[String(formData.get("ai_length") || "medium")] ?? 900;
   const pillar = String(formData.get("pillar") || "") || null;
-  if (pillar && !isPillar(pillar)) fail("Choose one of the six pillars.");
+  if (pillar && !isPillar(pillar)) fail("The writing assistant uses the Take Command voice. For Zambian History, write or paste the article yourself.");
   if (!topic && !points && !source) fail("For an AI draft, give a topic, your key points or some text to work from.");
 
   const supabase = db();

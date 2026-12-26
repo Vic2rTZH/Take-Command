@@ -7,7 +7,7 @@ import { deletePost, draftPostWithAI, publishPost, savePost, unpublishPost } fro
 import { PendingNotice } from "@/components/admin/PendingButton";
 import { dbConfigured } from "@/lib/supabase";
 import { getPostById, postState } from "@/lib/posts";
-import { PILLARS } from "@/lib/pillars";
+import { PILLARS, TZH_CATEGORY } from "@/lib/pillars";
 import { formatDateTime, toLusakaInput } from "@/lib/format";
 
 export const metadata = { title: "Edit article" };
@@ -130,8 +130,9 @@ export default async function EditPost({ params, searchParams }: Props) {
                   {x.title}
                 </option>
               ))}
+              <option value={TZH_CATEGORY.key}>{TZH_CATEGORY.title} (The Z Historian page)</option>
             </select>
-            <p className="hint">Readers can filter the blog by pillar.</p>
+            <p className="hint">Readers can filter the blog by pillar. Zambian History articles also appear on the Z Historian page.</p>
           </div>
         </div>
         <div>

@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 
-export default function NewsletterForm() {
+export default function NewsletterForm({ endpoint = "/api/newsletter" }: { endpoint?: "/api/newsletter" | "/api/dispatch" }) {
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
 
@@ -12,7 +12,7 @@ export default function NewsletterForm() {
     setError(null);
     setState("sending");
     try {
-      const res = await fetch("/api/newsletter", {
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: String(form.get("email") || ""), website: String(form.get("website") || "") }),

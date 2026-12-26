@@ -3,7 +3,7 @@ import Link from "next/link";
 import NewsletterForm from "./NewsletterForm";
 import { hasLiveEpisodes } from "@/lib/episodes";
 
-export async function SiteHeader({ current, cta }: { current?: "home" | "resources" | "blog" | "podcast" | "takecommand"; cta?: { href: string; label: string } }) {
+export async function SiteHeader({ current, cta }: { current?: "home" | "resources" | "blog" | "podcast" | "takecommand" | "history"; cta?: { href: string; label: string } }) {
   // The podcast joins the menu once its first episode is live.
   const showPodcast = current === "podcast" || (await hasLiveEpisodes());
   return (
@@ -19,6 +19,9 @@ export async function SiteHeader({ current, cta }: { current?: "home" | "resourc
         </Link>
         <Link className="navlink" href="/takecommand" aria-current={current === "takecommand" ? "page" : undefined}>
           Take Command
+        </Link>
+        <Link className="navlink" href="/thezhistorian" aria-current={current === "history" ? "page" : undefined}>
+          The Z Historian
         </Link>
         <Link className="navlink" href="/resources" aria-current={current === "resources" ? "page" : undefined}>
           Resources
@@ -42,16 +45,23 @@ export async function SiteHeader({ current, cta }: { current?: "home" | "resourc
   );
 }
 
-export function SiteFooter() {
+const LETTERS = {
+  brief: { title: "The Take Command Brief", text: "One page with a few action points, once or twice a month. Unsubscribe any time.", endpoint: "/api/newsletter" },
+  dispatch: { title: "The Z Historian Dispatch", text: "One story from Zambia's past and the new documentary, about once a month. Unsubscribe any time.", endpoint: "/api/dispatch" },
+} as const;
+
+/** Each part of the site offers its own newsletter. The two lists are never mixed. */
+export function SiteFooter({ letter = "brief" }: { letter?: keyof typeof LETTERS }) {
+  const l = LETTERS[letter];
   return (
     <footer className="site-footer">
       <div className="wrap nl">
         <div className="nl-text">
           <p className="eyebrow">Newsletter</p>
-          <h2 className="serif">The Take Command Brief</h2>
-          <p>One page with a few action points, once or twice a month. Unsubscribe any time.</p>
+          <h2 className="serif">{l.title}</h2>
+          <p>{l.text}</p>
         </div>
-        <NewsletterForm />
+        <NewsletterForm endpoint={l.endpoint} />
       </div>
       <div className="wrap foot-base">
         <span className="mark">
