@@ -29,7 +29,7 @@ export default async function SubscribersPage({ searchParams }: { searchParams: 
       .select("id, email, name, newsletter, created_at, tc_requests(created_at, downloaded_at, tc_resources(title))")
       .order("created_at", { ascending: false })
       .limit(PAGE),
-    supabase.from("tc_dispatch_list").select("id, email, created_at", { count: "exact" }).eq("subscribed", true).order("created_at", { ascending: false }).limit(PAGE),
+    supabase.from("tc_dispatch_list").select("id, email, created_at, museum", { count: "exact" }).eq("subscribed", true).order("created_at", { ascending: false }).limit(PAGE),
   ]);
   const dispatch = dispatchData ?? [];
   const rows = (data ?? []) as unknown as Row[];
@@ -114,6 +114,7 @@ export default async function SubscribersPage({ searchParams }: { searchParams: 
               <tr>
                 <th>Joined</th>
                 <th>Email</th>
+                <th>Came for the museum</th>
               </tr>
             </thead>
             <tbody>
@@ -121,6 +122,7 @@ export default async function SubscribersPage({ searchParams }: { searchParams: 
                 <tr key={d.id}>
                   <td style={{ whiteSpace: "nowrap" }}>{new Date(d.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</td>
                   <td>{d.email}</td>
+                  <td>{d.museum ? "Yes" : "No"}</td>
                 </tr>
               ))}
             </tbody>
