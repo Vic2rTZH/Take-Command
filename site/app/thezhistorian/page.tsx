@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
+import NewsletterForm from "@/components/NewsletterForm";
 import TrackView from "@/components/TrackView";
 import VideoPlayer from "@/components/VideoPlayer";
 import { formatDate } from "@/lib/format";
@@ -133,7 +134,12 @@ export default async function ZHistorianPage() {
               The Virtual Zambian Military Museum
             </h2>
             <p>Walk through the story of Zambia&apos;s defence forces, room by room, on your phone or computer.</p>
-            {MUSEUM.showDate ? <p>We plan to open the doors on {MUSEUM.dayLabel}. Join the Dispatch below and you will be told first.</p> : <p>Join the Dispatch below and you will be told first.</p>}
+            {MUSEUM.showDate ? <p>We plan to open the doors on {MUSEUM.dayLabel}.</p> : null}
+            <div className="zh-join">
+              <h3>Be first through the doors</h3>
+              <p>Join The Z Historian Dispatch for museum updates, a story from Zambia&apos;s past and each new documentary. About once a month. Unsubscribe any time.</p>
+              <NewsletterForm endpoint="/api/dispatch" from="museum" button="Keep me updated" />
+            </div>
             <p className="zh-note">An independent educational project. It is not an official Defence Force site.</p>
           </div>
         </section>

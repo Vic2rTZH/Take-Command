@@ -82,24 +82,25 @@ ${emailHeader("TAKE COMMAND")}
 }
 
 /** Confirms a sign-up to The Z Historian Dispatch, which is separate from The Take Command Brief. */
-export async function sendDispatchWelcome(to: string, unsubToken: string): Promise<{ ok: boolean; error?: string }> {
+export async function sendDispatchWelcome(to: string, unsubToken: string, museum = false): Promise<{ ok: boolean; error?: string }> {
   if (!apiKey || !from) return { ok: false, error: "Email is not configured" };
   const page = `${SITE_URL}/thezhistorian`;
   const unsub = `${SITE_URL}/unsubscribe?list=dispatch&t=${unsubToken}`;
+  const museumLine = museum ? " You will also get news of the Virtual Zambian Military Museum, and an invitation when it opens." : "";
   const html = `<!doctype html><html><body style="margin:0;background:#f3f5f8;font-family:Arial,Helvetica,sans-serif;color:#0b1320">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f5f8;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:8px;overflow:hidden">
 ${emailHeader("THE Z HISTORIAN")}
 <tr><td style="padding:28px">
 <p style="margin:0 0 14px;font-size:16px;line-height:1.6">Hello,</p>
-<p style="margin:0 0 14px;font-size:16px;line-height:1.6">You're on the list for <strong>The Z Historian Dispatch</strong>: one story from Zambia's past, and the new documentary when it comes out.</p>
+<p style="margin:0 0 14px;font-size:16px;line-height:1.6">You're on the list for <strong>The Z Historian Dispatch</strong>: one story from Zambia's past, and the new documentary when it comes out.${museumLine}</p>
 <p style="margin:0 0 20px;font-size:16px;line-height:1.6">While you wait for the first one, there are films to watch.</p>
 <p style="margin:0 0 24px"><a href="${page}" style="display:inline-block;background:#0d2821;color:#ffffff;font-weight:bold;font-size:15px;text-decoration:none;padding:14px 26px;border-radius:6px">Watch the documentaries</a></p>
 <p style="margin:0;font-size:16px;line-height:1.6">Victor Simz</p>
 </td></tr>
 <tr><td style="padding:18px 28px;border-top:1px solid #e1e5eb;font-size:12px;line-height:1.5;color:#4a5362">The Stories of the Past. The Question of the Future.<br>You received this because you signed up on The Z Historian page. <a href="${unsub}" style="color:#4a5362">Unsubscribe</a>.</td></tr>
 </table></td></tr></table></body></html>`;
-  const text = `Hello,\n\nYou're on the list for The Z Historian Dispatch: one story from Zambia's past, and the new documentary when it comes out.\n\nWhile you wait for the first one, there are films to watch: ${page}\n\nVictor Simz\n\nUnsubscribe: ${unsub}`;
+  const text = `Hello,\n\nYou're on the list for The Z Historian Dispatch: one story from Zambia's past, and the new documentary when it comes out.${museumLine}\n\nWhile you wait for the first one, there are films to watch: ${page}\n\nVictor Simz\n\nUnsubscribe: ${unsub}`;
   const { error } = await new Resend(apiKey).emails.send({
     from,
     to,
