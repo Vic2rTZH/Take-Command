@@ -10,7 +10,7 @@ export async function SiteHeader({ current, cta }: { current?: "home" | "resourc
   return (
     <header className="wrap site-header">
       <Link href="/" className="brand" aria-label="Victor Simz, Take Command: home">
-        <img className="logo" src="/brand/tc-mark.png" alt="" width={60} height={60} />
+        <img className="logo" src="/brand/tc-mark-3d.png" alt="" width={60} height={60} />
         <img className="sig" src="/brand/signature.png" alt="Victor Simz" width={170} height={84} />
       </Link>
       <nav className="site-nav" aria-label="Main">
@@ -56,7 +56,7 @@ export function SiteFooter() {
       </div>
       <div className="wrap foot-base">
         <span className="mark">
-          <img src="/brand/tc-mark.png" alt="" width={36} height={36} />© {new Date().getFullYear()} Victor Simz. All rights reserved.
+          <img src="/brand/tc-mark-3d.png" alt="" width={36} height={36} />© {new Date().getFullYear()} Victor Simz. All rights reserved.
         </span>
         <span>Facebook · Instagram · X: @vsimz1</span>
       </div>
