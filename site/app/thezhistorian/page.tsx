@@ -38,9 +38,9 @@ export default async function ZHistorianPage() {
       <main>
         <section className="zh-hero">
           <div className="wrap">
-            <p className="eyebrow">The Z Historian</p>
+            <img className="zh-logo" src="/brand/tzh-logo.png" alt="The Z Historian" width={272} height={272} />
             <h1 className="serif">
-              Experience <i>the past.</i>
+              <span>The Stories of the Past.</span> <i>The Question of the Future.</i>
             </h1>
             <p className="lede">Zambia&apos;s history is full of stories most of us were never told. I research them, film them and tell them here.</p>
           </div>

@@ -338,9 +338,11 @@ a:hover { color: var(--orange-hi); }
 .zh { --zh-gold: #d9b45b; --zh-paper: #efe6d2; --zh-ink: #1d2a25; }
 .zh .eyebrow { color: var(--zh-gold); }
 .zh .serif i { color: var(--zh-gold); }
-.zh-hero { background: #0c1f1b; padding-block: clamp(48px, 7vw, 88px) clamp(120px, 15vw, 190px); }
+.zh-hero { background: #0d2821; padding-block: clamp(28px, 4vw, 48px) clamp(120px, 15vw, 190px); }
 .zh-hero .wrap { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; }
-.zh-hero h1 { font-size: clamp(46px, 8vw, 100px); line-height: 1; }
+.zh-hero .zh-logo { width: clamp(210px, 24vw, 272px); height: auto; display: block; }
+.zh-hero h1 { font-size: clamp(36px, 5.6vw, 68px); line-height: 1.1; }
+.zh-hero h1 span, .zh-hero h1 i { display: block; }
 .zh-latest { display: flex; flex-direction: column; gap: 28px; margin-top: calc(-1 * clamp(80px, 10vw, 130px)); padding-bottom: clamp(48px, 7vw, 88px); }
 .zh-player { position: relative; aspect-ratio: 16 / 9; background: #06100e; border: 2px solid var(--zh-gold); border-radius: 8px; overflow: hidden; }
 .zh-player iframe, .zh-player button, .zh-player img { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; }
@@ -362,7 +364,7 @@ a:hover { color: var(--orange-hi); }
 .zh-grid a:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
 .zh-grid time { font-size: 14px; color: #57635c; }
 .zh-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-.zh-pair > div { background: #0c1f1b; border: 1px solid rgba(217, 180, 91, 0.4); border-radius: 8px; padding: clamp(24px, 4vw, 40px); display: flex; flex-direction: column; gap: 12px; }
+.zh-pair > div { background: #0d2821; border: 1px solid rgba(217, 180, 91, 0.4); border-radius: 8px; padding: clamp(24px, 4vw, 40px); display: flex; flex-direction: column; gap: 12px; }
 .zh-pair h2 { font-size: clamp(26px, 3vw, 34px); line-height: 1.15; }
 .zh-pair p:not(.eyebrow) { margin: 0; font-size: 17px; line-height: 1.6; color: var(--ink-2); }
 @media (max-width: 900px) { .zh-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
