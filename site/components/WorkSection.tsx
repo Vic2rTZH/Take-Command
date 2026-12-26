@@ -13,7 +13,7 @@ export default function WorkSection() {
   return (
     <section className="wrap section">
       <div className="series-head stack">
-        <p className="eyebrow">The Mission</p>
+        <p className="eyebrow">One Mission</p>
         <h2 className="serif">Four Lines of Effort</h2>
       </div>
       <div className="series work">
