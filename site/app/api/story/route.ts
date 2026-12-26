@@ -1,7 +1,10 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { db, dbConfigured, STORIES_BUCKET } from "@/lib/supabase";
 import { extOf, FILE_TYPES, fileProblem } from "@/lib/story-files";
 import { notifyStory } from "@/lib/stories";
+
+/** Long enough for the fallback notice below. */
+export const maxDuration = 180;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const fail = (message: string, status: number) => NextResponse.json({ ok: false, message }, { status });
@@ -64,5 +67,10 @@ export async function POST(request: Request) {
       return t ? { path: t.path, token: t.token, type: f.type } : null;
     }),
   );
+  // If the page is closed before the files finish, the notice still goes out. notifyStory only ever sends once.
+  after(async () => {
+    await new Promise((r) => setTimeout(r, 120_000));
+    await notifyStory(id);
+  });
   return NextResponse.json({ ok: true, id, key: data.send_key, bucket: STORIES_BUCKET, uploads });
 }

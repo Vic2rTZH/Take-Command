@@ -11,9 +11,8 @@ export async function POST(request: Request) {
   const key = String(body.key ?? "");
   if (!dbConfigured || !UUID.test(id) || !UUID.test(key)) return NextResponse.json({ ok: false }, { status: 400 });
   const supabase = db();
-  const { data: row } = await supabase.from("tc_stories").select("files, notified_at").eq("id", id).eq("send_key", key).maybeSingle();
+  const { data: row } = await supabase.from("tc_stories").select("files").eq("id", id).eq("send_key", key).maybeSingle();
   if (!row) return NextResponse.json({ ok: false }, { status: 404 });
-  if (row.notified_at) return NextResponse.json({ ok: true });
   const { data: found, error } = await supabase.storage.from(STORIES_BUCKET).list(id);
   if (!error) {
     const names = new Set((found ?? []).map((f) => `${id}/${f.name}`));
