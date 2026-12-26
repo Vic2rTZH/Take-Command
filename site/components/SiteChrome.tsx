@@ -2,20 +2,23 @@
 import Link from "next/link";
 import NewsletterForm from "./NewsletterForm";
 import { hasLiveEpisodes } from "@/lib/episodes";
-import { daysToLaunch } from "@/lib/launch";
 
-export async function SiteHeader({ current, cta }: { current?: "home" | "resources" | "blog" | "podcast" | "launch"; cta?: { href: string; label: string } }) {
+export async function SiteHeader({ current, cta }: { current?: "home" | "resources" | "blog" | "podcast" | "takecommand"; cta?: { href: string; label: string } }) {
   // The podcast joins the menu once its first episode is live.
   const showPodcast = current === "podcast" || (await hasLiveEpisodes());
   return (
-    <header className="wrap site-header">
-      <Link href="/" className="brand" aria-label="Victor Simz, Take Command: home">
-        <img className="logo" src="/brand/tc-mark-3d.png" alt="" width={60} height={60} />
+    <header className="site-band">
+      <div className="wrap site-header">
+      <Link href="/" className="brand" aria-label="Victor Simz: home">
+        <img className="logo" src="/brand/vs-logo.png" alt="" width={68} height={68} />
         <img className="sig" src="/brand/signature.png" alt="Victor Simz" width={170} height={84} />
       </Link>
       <nav className="site-nav" aria-label="Main">
         <Link className="navlink" href="/" aria-current={current === "home" ? "page" : undefined}>
           Home
+        </Link>
+        <Link className="navlink" href="/takecommand" aria-current={current === "takecommand" ? "page" : undefined}>
+          Take Command
         </Link>
         <Link className="navlink" href="/resources" aria-current={current === "resources" ? "page" : undefined}>
           Free resources
@@ -28,17 +31,13 @@ export async function SiteHeader({ current, cta }: { current?: "home" | "resourc
             TC-Podcast
           </Link>
         ) : null}
-        {daysToLaunch() >= 0 ? (
-          <Link className="navlink" href="/launch" aria-current={current === "launch" ? "page" : undefined}>
-            The launch
-          </Link>
-        ) : null}
         {cta ? (
           <a className="btn small" href={cta.href}>
             {cta.label}
           </a>
         ) : null}
       </nav>
+      </div>
     </header>
   );
 }
@@ -56,7 +55,7 @@ export function SiteFooter() {
       </div>
       <div className="wrap foot-base">
         <span className="mark">
-          <img src="/brand/tc-mark-3d.png" alt="" width={36} height={36} />© {new Date().getFullYear()} Victor Simz. All rights reserved.
+          <img src="/brand/vs-logo.png" alt="" width={36} height={36} />© {new Date().getFullYear()} Victor Simz. All rights reserved.
         </span>
         <span>Facebook · Instagram · X: @vsimz1</span>
       </div>

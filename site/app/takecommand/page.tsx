@@ -4,18 +4,18 @@ import LaunchForm from "@/components/LaunchForm";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import TrackView from "@/components/TrackView";
 import { countdown, daysToLaunch, LAUNCH_STEPS } from "@/lib/launch";
-import { SITE_NAME } from "@/lib/site";
+import { PRODUCT_NAME, PRODUCT_PATH } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
-const TITLE = "The launch: 20 March 2027";
+const TITLE = "Take Command by Victor Simz";
 const DESCRIPTION = "Take Command is becoming a practical way to lead your own life: monthly demonstrations, a live masterclass and a Playbook. Join the launch list.";
 const IMAGE = { url: "/brand/launch-share.jpg", width: 1200, height: 630, alt: "Take Command emblem" };
 export const metadata: Metadata = {
-  title: TITLE,
+  title: { absolute: TITLE },
   description: DESCRIPTION,
-  alternates: { canonical: "/launch" },
-  openGraph: { type: "website", siteName: SITE_NAME, title: `Take Command: ${TITLE.toLowerCase()}`, description: DESCRIPTION, url: "/launch", images: [IMAGE] },
+  alternates: { canonical: PRODUCT_PATH },
+  openGraph: { type: "website", siteName: PRODUCT_NAME, title: TITLE, description: DESCRIPTION, url: PRODUCT_PATH, images: [IMAGE] },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: [IMAGE.url] },
 };
 
@@ -24,7 +24,7 @@ export default function LaunchPage() {
   return (
     <div className="page">
       <TrackView />
-      <SiteHeader current="launch" cta={{ href: "#join", label: "Join the list" }} />
+      <SiteHeader current="takecommand" cta={{ href: "#join", label: "Join the list" }} />
       <main>
         <section className="ln-hero">
           <div className="wrap stack">
