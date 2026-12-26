@@ -385,3 +385,22 @@ a:hover { color: var(--orange-hi); }
 .lede.mission { max-width: none; }
 .zh-join .nl-form { flex: none; width: 100%; max-width: none; }
 main:has(> .zh-story-band:last-child) + .site-footer { border-top: 0; }
+.story-box { width: min(620px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: clamp(18px, 4vw, 30px); border: 2px solid var(--orange); border-radius: 10px; background: var(--navy); color: #fff; overflow-y: auto; }
+.story-box::backdrop { background: rgba(3, 8, 14, 0.78); }
+.story-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.story-box .story-top h2 { font-size: 28px; }
+.story-x { width: 44px; height: 44px; flex-shrink: 0; border: 0; border-radius: 6px; background: transparent; color: #fff; font-size: 30px; line-height: 1; cursor: pointer; }
+.story-x:hover { color: var(--orange); }
+.story-box form { display: flex; flex-direction: column; gap: 14px; }
+.story-box form label:not(.mu-check) { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.story-box form label:not(.mu-check) > span { font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.story-box form span i { font-style: normal; font-weight: 400; color: var(--ink-4); }
+.story-box input:not([type="checkbox"]), .story-box textarea { width: 100%; min-height: 44px; padding: 10px 14px; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 6px; background: var(--panel); color: #fff; font: 16px/1.4 var(--sans); }
+.story-box textarea { resize: vertical; }
+.story-box ::placeholder { color: #8d97a6; }
+.story-box small { font-size: 14px; color: var(--ink-4); }
+.story-box form .btn { width: 100%; }
+.story-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.mu-check { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px; line-height: 1.45; color: var(--ink-2); cursor: pointer; }
+.mu-check input { width: 20px; height: 20px; margin: 0; flex-shrink: 0; accent-color: var(--orange); }
+@media (max-width: 520px) { .story-two { grid-template-columns: 1fr; } }
