@@ -33,6 +33,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             ) : null}
           </Link>
           <Link href="/admin/newsletter">Newsletter</Link>
+          <Link href="/admin/launch">Launch list</Link>
           <Link href="/admin/subscribers">Subscribers</Link>
           <Link href="/" target="_blank">
             View site

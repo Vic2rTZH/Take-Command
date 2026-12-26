@@ -2,14 +2,15 @@
 import Link from "next/link";
 import NewsletterForm from "./NewsletterForm";
 import { hasLiveEpisodes } from "@/lib/episodes";
+import { daysToLaunch } from "@/lib/launch";
 
-export async function SiteHeader({ current, cta }: { current?: "home" | "resources" | "blog" | "podcast"; cta?: { href: string; label: string } }) {
+export async function SiteHeader({ current, cta }: { current?: "home" | "resources" | "blog" | "podcast" | "launch"; cta?: { href: string; label: string } }) {
   // The podcast joins the menu once its first episode is live.
   const showPodcast = current === "podcast" || (await hasLiveEpisodes());
   return (
     <header className="wrap site-header">
       <Link href="/" className="brand" aria-label="Victor Simz, Take Command: home">
-        <img className="logo" src="/brand/vs-logo.png" alt="" width={60} height={60} />
+        <img className="logo" src="/brand/tc-mark.png" alt="" width={60} height={60} />
         <img className="sig" src="/brand/signature.png" alt="Victor Simz" width={170} height={84} />
       </Link>
       <nav className="site-nav" aria-label="Main">
@@ -25,6 +26,11 @@ export async function SiteHeader({ current, cta }: { current?: "home" | "resourc
         {showPodcast ? (
           <Link className="navlink" href="/podcast" aria-current={current === "podcast" ? "page" : undefined}>
             TC-Podcast
+          </Link>
+        ) : null}
+        {daysToLaunch() >= 0 ? (
+          <Link className="navlink" href="/launch" aria-current={current === "launch" ? "page" : undefined}>
+            The launch
           </Link>
         ) : null}
         {cta ? (
@@ -50,7 +56,7 @@ export function SiteFooter() {
       </div>
       <div className="wrap foot-base">
         <span className="mark">
-          <img src="/brand/vs-logo.png" alt="" width={36} height={36} />© {new Date().getFullYear()} Victor Simz. All rights reserved.
+          <img src="/brand/tc-mark.png" alt="" width={36} height={36} />© {new Date().getFullYear()} Victor Simz. All rights reserved.
         </span>
         <span>Facebook · Instagram · X: @vsimz1</span>
       </div>

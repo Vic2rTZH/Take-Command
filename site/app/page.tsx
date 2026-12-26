@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { AboutSection, OfferSection, SeriesSection } from "@/components/Sections";
 import LatestPosts from "@/components/LatestPosts";
+import LaunchBand from "@/components/LaunchBand";
 import TrackView from "@/components/TrackView";
 import { getFeaturedResource } from "@/lib/resources";
 
@@ -18,7 +19,7 @@ export default async function Home() {
       <main>
         <section className="wrap hero">
           <div className="hero-text stack">
-            <p className="eyebrow">Victor Simz | Take Command</p>
+            <p className="eyebrow">Take Command by Victor Simz</p>
             <h1 className="serif">
               Plan your life the way a general plans <i>a campaign.</i>
             </h1>
@@ -43,6 +44,7 @@ export default async function Home() {
             <img src="/brand/speaker.jpg" alt="Victor Simz speaking to a room, one hand raised" width={800} height={800} />
           </div>
         </section>
+        <LaunchBand />
         <LatestPosts />
         {featured ? <OfferSection resource={featured} /> : null}
         <SeriesSection />
