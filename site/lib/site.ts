@@ -1,7 +1,7 @@
 // On Vercel, falls back to the project's own address until NEXT_PUBLIC_SITE_URL is set.
 const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || (vercelHost ? `https://${vercelHost}` : "http://localhost:3000")).replace(/\/$/, "");
-export const SITE_NAME = "Victor Simz | Take Command";
+export const SITE_NAME = "Take Command by Victor Simz";
 export const TAGLINE = "Think clearer. Lead better. Take Command.";
 export const CONTACT_EMAIL = "vsimukonda@gmail.com";
 

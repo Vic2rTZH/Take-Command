@@ -9,7 +9,10 @@ export default function LaunchBand() {
   return (
     <section className="lb" aria-labelledby="lb-h">
       <div className="wrap lb-in">
-        <img src="/brand/tc-emblem.jpg" alt="Take Command emblem" width={900} height={900} />
+        <div className="ln-mark">
+          <img src="/brand/tc-emblem-3d.jpg" alt="Take Command emblem" width={1100} height={1100} />
+          <p className="ln-by">by Victor Simz</p>
+        </div>
         <div className="lb-text stack">
           <p className="eyebrow">20 March 2027 · {countdown(days)}</p>
           <h2 id="lb-h" className="serif">

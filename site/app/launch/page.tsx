@@ -28,7 +28,8 @@ export default function LaunchPage() {
       <main>
         <section className="ln-hero">
           <div className="wrap stack">
-            <img src="/brand/tc-emblem.jpg" alt="Take Command emblem: a gold TC monogram with laurels and three stars" width={900} height={900} />
+            <img src="/brand/tc-emblem-3d.jpg" alt="Take Command emblem: a gold TC monogram with laurels and three stars" width={1100} height={1100} />
+            <p className="ln-by">by Victor Simz</p>
             <p className="eyebrow">20 March 2027{days >= 0 ? ` · ${countdown(days)}` : ""}</p>
             <h1 className="serif">
               Decide what must be true. <i>Then decide what to do.</i>

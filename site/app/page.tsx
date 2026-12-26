@@ -19,7 +19,7 @@ export default async function Home() {
       <main>
         <section className="wrap hero">
           <div className="hero-text stack">
-            <p className="eyebrow">Victor Simz | Take Command</p>
+            <p className="eyebrow">Take Command by Victor Simz</p>
             <h1 className="serif">
               Plan your life the way a general plans <i>a campaign.</i>
             </h1>
