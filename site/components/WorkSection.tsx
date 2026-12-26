@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { CONTACT_EMAIL, PRODUCT_PATH, Z_HISTORIAN_URL } from "@/lib/site";
+import { CONTACT_EMAIL, PRODUCT_PATH, Z_HISTORIAN_PATH } from "@/lib/site";
 
 const WORK = [
   { k: "The method", title: "Take Command", text: "A practical way to lead your own life: the book, monthly demonstrations, a masterclass and the Playbook.", href: PRODUCT_PATH, go: "Explore Take Command" },
   { k: "The writing", title: "Essays", text: "One idea at a time on self-command, judgement, leadership and living deliberately.", href: "/blog", go: "Read the essays" },
-  { k: "The history", title: "The Z Historian", text: "Documentaries and stories from Zambia's past, told on their own YouTube channel.", href: Z_HISTORIAN_URL, go: "Watch on YouTube" },
+  { k: "The history", title: "The Z Historian", text: "Documentaries and stories from Zambia's past, researched and told on film and in writing.", href: Z_HISTORIAN_PATH, go: "Explore the history" },
   { k: "In person", title: "Speaking and training", text: "Talks and workshops on leadership, strategy and practical AI for teams and institutions.", href: `mailto:${CONTACT_EMAIL}?subject=Speaking%20or%20training%20enquiry`, go: "Send an enquiry" },
 ];
 

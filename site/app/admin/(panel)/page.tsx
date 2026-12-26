@@ -2,7 +2,7 @@ import Link from "next/link";
 import TrendChart from "@/components/admin/TrendChart";
 import { db, dbConfigured } from "@/lib/supabase";
 import type { BlogOverview, Overview, Totals } from "@/lib/types";
-import { PILLARS, pillarTitle } from "@/lib/pillars";
+import { PILLARS, TZH_CATEGORY, pillarTitle } from "@/lib/pillars";
 import { formatDate } from "@/lib/format";
 
 export const metadata = { title: "Overview" };
@@ -251,6 +251,8 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
 function BlogPanels({ blog, days }: { blog: BlogOverview; days: number }) {
   const row = (key: string) => blog.by_pillar.find((r) => r.pillar === key) ?? { live: 0, recent: 0, scheduled: 0, drafts: 0, views: 0 };
   const rows: { key: string; title: string; live: number; recent: number; scheduled: number; drafts: number; views: number }[] = PILLARS.map((p) => ({ key: p.key as string, title: p.title as string, ...row(p.key) }));
+  const tzh = row(TZH_CATEGORY.key);
+  if (tzh.live + tzh.scheduled + tzh.drafts > 0) rows.push({ key: TZH_CATEGORY.key, title: TZH_CATEGORY.title, ...tzh });
   const none = row("");
   if (none.live + none.scheduled + none.drafts > 0) rows.push({ key: "", title: "No pillar set", ...none });
   const c = blog.counts;

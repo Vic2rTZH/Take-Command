@@ -4,7 +4,7 @@ import Link from "next/link";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import TrackView from "@/components/TrackView";
 import { listLivePosts } from "@/lib/posts";
-import { PILLARS, isPillar, pillarTitle } from "@/lib/pillars";
+import { PILLARS, isArticleCategory, pillarTitle } from "@/lib/pillars";
 import { formatDate } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +13,7 @@ type Props = { searchParams: Promise<{ pillar?: string }> };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { pillar } = await searchParams;
-  const t = isPillar(pillar) ? pillarTitle(pillar) : null;
+  const t = isArticleCategory(pillar) ? pillarTitle(pillar) : null;
   return {
     title: t ? `${t} · Blog` : "Blog",
     description: "Articles from Take Command on self-command, history, the human mind, philosophy, strategy and leadership, and designing your life.",
@@ -23,7 +23,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
 export default async function BlogPage({ searchParams }: Props) {
   const { pillar: raw } = await searchParams;
-  const pillar = isPillar(raw) ? raw : null;
+  const pillar = isArticleCategory(raw) ? raw : null;
   const posts = await listLivePosts(pillar);
   const [lead, ...rest] = posts;
 

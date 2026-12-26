@@ -3,7 +3,7 @@ import Link from "next/link";
 import NewsletterForm from "./NewsletterForm";
 import { hasLiveEpisodes } from "@/lib/episodes";
 
-export async function SiteHeader({ current, cta }: { current?: "home" | "resources" | "blog" | "podcast" | "takecommand"; cta?: { href: string; label: string } }) {
+export async function SiteHeader({ current, cta }: { current?: "home" | "resources" | "blog" | "podcast" | "takecommand" | "history"; cta?: { href: string; label: string } }) {
   // The podcast joins the menu once its first episode is live.
   const showPodcast = current === "podcast" || (await hasLiveEpisodes());
   return (
@@ -19,6 +19,9 @@ export async function SiteHeader({ current, cta }: { current?: "home" | "resourc
         </Link>
         <Link className="navlink" href="/takecommand" aria-current={current === "takecommand" ? "page" : undefined}>
           Take Command
+        </Link>
+        <Link className="navlink" href="/thezhistorian" aria-current={current === "history" ? "page" : undefined}>
+          The Z Historian
         </Link>
         <Link className="navlink" href="/resources" aria-current={current === "resources" ? "page" : undefined}>
           Resources
