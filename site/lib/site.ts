@@ -15,4 +15,5 @@ export const SERIES = [
 /** Take Command is a product of the Victor Simz site. Its pages live under this path. */
 export const PRODUCT_NAME = "Take Command by Victor Simz";
 export const PRODUCT_PATH = "/takecommand";
-export const Z_HISTORIAN_URL = "https://www.thezhistorian.com";
+// The YouTube channel until the Z Historian website is set up (Victor, 26 Dec 2026).
+export const Z_HISTORIAN_URL = "https://www.youtube.com/@TheZHistorian";
