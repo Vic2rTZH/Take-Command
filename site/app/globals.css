@@ -308,3 +308,18 @@ a:hover { color: var(--orange-hi); }
   .pl-ctrl { gap: 2px; }
   .pl-bar .ep-play { flex-basis: 48px; width: 48px; height: 48px; }
 }
+
+/* launch: emblem artwork sits on its own green, so both blocks use that exact green */
+.lb, .ln-hero { background: #012820; }
+.lb-in { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; gap: clamp(24px, 5vw, 64px); padding-block: clamp(28px, 4vw, 48px); }
+.lb-in img { display: block; width: 100%; max-width: 360px; justify-self: center; }
+.lb-text { gap: 16px; align-items: flex-start; }
+.lb-text h2 { font-size: clamp(30px, 3.8vw, 46px); line-height: 1.1; }
+@media (max-width: 760px) { .lb-in { grid-template-columns: 1fr; text-align: center; } .lb-in img { max-width: 260px; } .lb-text { align-items: center; } }
+.ln-hero .wrap { align-items: center; text-align: center; gap: 22px; padding-block: clamp(16px, 3vw, 32px) clamp(48px, 7vw, 88px); }
+.ln-hero img { display: block; width: min(320px, 70vw); }
+.ln-hero h1 { font-size: clamp(36px, 5vw, 62px); line-height: 1.06; max-width: 16em; }
+.ln-when { font-size: 14px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--orange); }
+.picks { border: 0; margin: 0; padding: 0; }
+.picks legend { padding: 0; margin-bottom: 4px; font-size: 14px; font-weight: 600; }
+.signup .picks .consent { min-height: 34px; font-size: 15px; }

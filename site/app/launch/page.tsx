@@ -1,0 +1,75 @@
+/* eslint-disable @next/next/no-img-element */
+import type { Metadata } from "next";
+import LaunchForm from "@/components/LaunchForm";
+import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
+import TrackView from "@/components/TrackView";
+import { countdown, daysToLaunch, LAUNCH_STEPS } from "@/lib/launch";
+import { SITE_NAME } from "@/lib/site";
+
+export const dynamic = "force-dynamic";
+
+const TITLE = "The launch: 20 March 2027";
+const DESCRIPTION = "Take Command is becoming a practical way to lead your own life: monthly demonstrations, a live masterclass and a Playbook. Join the launch list.";
+const IMAGE = { url: "/brand/launch-share.jpg", width: 1200, height: 630, alt: "Take Command emblem" };
+export const metadata: Metadata = {
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: "/launch" },
+  openGraph: { type: "website", siteName: SITE_NAME, title: `Take Command: ${TITLE.toLowerCase()}`, description: DESCRIPTION, url: "/launch", images: [IMAGE] },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: [IMAGE.url] },
+};
+
+export default function LaunchPage() {
+  const days = daysToLaunch();
+  return (
+    <div className="page">
+      <TrackView />
+      <SiteHeader current="launch" cta={{ href: "#join", label: "Join the list" }} />
+      <main>
+        <section className="ln-hero">
+          <div className="wrap stack">
+            <img src="/brand/tc-emblem.jpg" alt="Take Command emblem: a gold TC monogram with laurels and three stars" width={900} height={900} />
+            <p className="eyebrow">20 March 2027{days >= 0 ? ` · ${countdown(days)}` : ""}</p>
+            <h1 className="serif">
+              Decide what must be true. <i>Then decide what to do.</i>
+            </h1>
+            <p className="lede">
+              Take Command is becoming a practical way to lead your own life. You bring a real problem. We work it through with a clear method, and with AI as a
+              thinking partner. You make the decisions.
+            </p>
+            <a className="btn" href="#join">
+              Join the launch list
+            </a>
+          </div>
+        </section>
+        <section className="wrap section">
+          <div className="series-head stack">
+            <p className="eyebrow">What&apos;s coming</p>
+            <h2 className="serif">One step at a time.</h2>
+          </div>
+          <div className="series">
+            {LAUNCH_STEPS.map((s) => (
+              <div key={s.title}>
+                <div className="ln-when">{s.when}</div>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+        <section id="join" className="offer">
+          <div className="wrap section">
+            <div className="offer-text stack">
+              <p className="eyebrow">Before everyone else</p>
+              <h2 className="serif">Be first through the door.</h2>
+              <p className="lede">The people on this list hear first, get the first chance at a masterclass place, and help decide what gets built next.</p>
+              <p className="quote">AI gives options. You give orders.</p>
+            </div>
+            <LaunchForm />
+          </div>
+        </section>
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}
