@@ -73,15 +73,17 @@ export default async function ZHistorianPage() {
                   All videos on YouTube <span aria-hidden="true">→</span>
                 </a>
               </div>
-              <div className="zh-grid">
+              <ul className="zh-grid">
                 {grid.map((v) => (
-                  <a key={v.id} href={`https://www.youtube.com/watch?v=${v.id}`}>
-                    <img src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt="" loading="lazy" width={480} height={270} />
-                    <h3>{v.title}</h3>
-                    <time dateTime={v.published}>{formatDate(v.published)}</time>
-                  </a>
+                  <li key={v.id}>
+                    <a href={`https://www.youtube.com/watch?v=${v.id}`}>
+                      <img src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt="" loading="lazy" width={480} height={270} />
+                      <h3>{v.title}</h3>
+                      <time dateTime={v.published}>{formatDate(v.published)}</time>
+                    </a>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
           </section>
         ) : null}
