@@ -40,7 +40,8 @@ a:hover { color: var(--orange-hi); }
 .btn.ghost:hover { border-color: var(--orange); color: var(--orange); background: transparent; }
 
 /* header and footer */
-.site-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-block: 30px 22px; }
+.site-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding-block: 16px; }
+.site-band { background: var(--green-tex); border-bottom: 2px solid var(--orange); }
 .brand { display: flex; align-items: center; gap: 14px; text-decoration: none; }
 .brand .logo { width: 68px; height: 68px !important; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.28); display: block; }
 .brand .sig { height: 68px !important; width: auto; display: block; }
@@ -328,3 +329,6 @@ a:hover { color: var(--orange-hi); }
 .picks { border: 0; margin: 0; padding: 0; }
 .picks legend { padding: 0; margin-bottom: 4px; font-size: 14px; font-weight: 600; }
 .signup .picks .consent { min-height: 34px; font-size: 15px; }
+
+.work p { flex: 1; }
+.work .readmore { margin-top: 2px; }

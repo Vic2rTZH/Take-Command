@@ -1,9 +1,10 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
-import { AboutSection, OfferSection, SeriesSection } from "@/components/Sections";
+import { AboutSection, OfferSection } from "@/components/Sections";
 import LatestPosts from "@/components/LatestPosts";
 import LaunchBand from "@/components/LaunchBand";
+import WorkSection from "@/components/WorkSection";
 import TrackView from "@/components/TrackView";
 import { getFeaturedResource } from "@/lib/resources";
 
@@ -11,7 +12,6 @@ export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const featured = await getFeaturedResource();
-  const ctaHref = featured ? "#get" : "/resources";
   return (
     <div className="page">
       <TrackView slug={featured?.slug} />
@@ -19,41 +19,38 @@ export default async function Home() {
       <main>
         <section className="wrap hero">
           <div className="hero-text stack">
-            <p className="eyebrow">Take Command by Victor Simz</p>
+            <p className="eyebrow">Author · Historian · Strategist</p>
             <h1 className="serif">
-              Plan your life the way a general plans <i>a campaign.</i>
+              Lead yourself first. <i>The rest follows.</i>
             </h1>
             <p className="lede">
-              Life doesn&apos;t happen by accident. It takes clarity, discipline, deliberate decisions and action. Take Command brings the principles of
-              military strategy and leadership to the life you&apos;re building.
+              I&apos;m Victor Simz. I study how people think, decide and lead, in history and in ordinary life, and turn what I find into tools you can use.
             </p>
             <div className="hero-cta">
+              <Link className="btn" href="/takecommand">
+                Explore Take Command
+              </Link>
               {featured ? (
-                <a className="btn" href={ctaHref}>
-                  Get {featured.title.replace(/^The /, "the ")}
+                <a className="btn ghost" href="#get">
+                  Free Life Audit
                 </a>
-              ) : (
-                <Link className="btn" href={ctaHref}>
-                  See free resources
-                </Link>
-              )}
-              <span>Free. Sent to your inbox.</span>
+              ) : null}
             </div>
           </div>
           <div className="hero-photo">
             <img src="/brand/speaker.jpg" alt="Victor Simz speaking to a room, one hand raised" width={800} height={800} />
           </div>
         </section>
+        <WorkSection />
         <LaunchBand />
         <LatestPosts />
         {featured ? <OfferSection resource={featured} /> : null}
-        <SeriesSection />
         <AboutSection />
         <section className="wrap closing">
           <h2 className="serif">
-            Think clearer. Lead better.
+            Think clearly. Live deliberately.
             <br />
-            <i>Take Command.</i>
+            <i>Lead responsibly.</i>
           </h2>
           {featured ? (
             <a className="btn" href="#get">

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { countdown, daysToLaunch } from "@/lib/launch";
 
-/** Home page strip for the March launch. Disappears after launch day. */
+/** Home page strip for Take Command. Disappears after launch day. */
 export default function LaunchBand() {
   const days = daysToLaunch();
   if (days < 0) return null;
@@ -19,8 +19,8 @@ export default function LaunchBand() {
             Something new is <i>taking command.</i>
           </h2>
           <p className="lede">Live demonstrations, a masterclass and a Playbook you can work through, with AI as a thinking partner and you in charge.</p>
-          <Link className="btn" href="/launch">
-            See what&apos;s coming
+          <Link className="btn" href="/takecommand">
+            Explore Take Command
           </Link>
         </div>
       </div>

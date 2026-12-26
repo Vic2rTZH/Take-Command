@@ -10,8 +10,8 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: `${SITE_NAME}: plan your life the way a general plans a campaign`, template: `%s | Take Command` },
-  description: "Take Command brings the principles of military strategy and leadership to the life you're building. Start with the free Commander's Life Audit.",
+  title: { default: `${SITE_NAME}: self-leadership, strategy and African history`, template: `%s | ${SITE_NAME}` },
+  description: "Victor Simz writes and teaches on leading yourself, thinking strategically and learning from history. Home of Take Command: the book, the Playbook and the masterclass.",
   openGraph: { siteName: SITE_NAME, type: "website", url: "/" },
   twitter: { card: "summary_large_image" },
 };
