@@ -25,7 +25,7 @@ export default async function ResourcesAdmin({ searchParams }: { searchParams: P
       <div className="adm-top">
         <div>
           <h1>Resources</h1>
-          <p className="adm-sub">Published and Coming soon resources appear on the Free resources page, lowest order number first.</p>
+          <p className="adm-sub">Published and Coming soon resources appear on the Resources page, lowest order number first.</p>
         </div>
         <Link className="adm-btn" href="/admin/resources/new">
           Add a resource

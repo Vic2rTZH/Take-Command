@@ -134,7 +134,8 @@ a:hover { color: var(--orange-hi); }
 .hub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; padding-bottom: clamp(48px, 7vw, 88px); }
 .res { background: var(--panel); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; border: 1px solid rgba(255, 255, 255, 0.12); }
 .res.live { border-color: rgba(234, 154, 35, 0.55); }
-.res-cover { background: #0f1827; padding: 28px; display: flex; justify-content: center; }
+.res-tag { position: absolute; top: 14px; left: 14px; background: var(--orange); color: var(--navy); font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; padding: 5px 10px; border-radius: 4px; }
+.res-cover { position: relative; background: #0f1827; padding: 28px; display: flex; justify-content: center; }
 .res.live .res-cover { background: var(--green-tex); }
 .res-cover img { width: 62%; max-width: 220px; height: auto; display: block; border-radius: 3px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5); }
 .res-cover .ph { width: 62%; max-width: 220px; aspect-ratio: 596 / 843; background: var(--navy); border: 1px dashed rgba(255, 255, 255, 0.35); border-radius: 3px; padding: 18px; display: flex; flex-direction: column; justify-content: center; gap: 8px; }

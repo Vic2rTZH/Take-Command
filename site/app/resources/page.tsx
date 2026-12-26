@@ -9,7 +9,7 @@ import { resourceMeta } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Free resources",
+  title: "Resources",
   description: "Practical workbooks and worksheets from Take Command that you can print, fill in and act on.",
 };
 
@@ -21,11 +21,11 @@ export default async function ResourcesPage() {
       <SiteHeader current="resources" />
       <main>
         <section className="wrap hub-head stack">
-          <p className="eyebrow">Free resources</p>
+          <p className="eyebrow">Resources</p>
           <h1 className="serif">
             Tools to help you <i>Take Command.</i>
           </h1>
-          <p className="lede">Practical workbooks and worksheets you can print, fill in and act on. Each one is free. Tell me where to send it.</p>
+          <p className="lede">Practical workbooks and worksheets you can print, fill in and act on. Start with the free ones: tell me where to send them.</p>
         </section>
         <section className="wrap">
           <div className="hub-grid">
@@ -34,6 +34,7 @@ export default async function ResourcesPage() {
               return (
                 <article className={`res${live ? " live" : ""}`} key={r.id}>
                   <div className="res-cover">
+                    {live ? <span className="res-tag">Free</span> : null}
                     {r.cover_url ? (
                       <img src={r.cover_url} alt={`Cover of ${r.title}`} loading="lazy" />
                     ) : (

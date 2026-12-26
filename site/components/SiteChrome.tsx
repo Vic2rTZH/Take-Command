@@ -21,7 +21,7 @@ export async function SiteHeader({ current, cta }: { current?: "home" | "resourc
           Take Command
         </Link>
         <Link className="navlink" href="/resources" aria-current={current === "resources" ? "page" : undefined}>
-          Free resources
+          Resources
         </Link>
         <Link className="navlink" href="/blog" aria-current={current === "blog" ? "page" : undefined}>
           Blog

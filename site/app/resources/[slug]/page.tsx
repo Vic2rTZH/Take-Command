@@ -29,7 +29,7 @@ export default async function ResourcePage({ params }: Props) {
       <main>
         <section className="wrap res-hero stack">
           <Link className="backlink" href="/resources">
-            <span aria-hidden="true">←</span> All free resources
+            <span aria-hidden="true">←</span> All resources
           </Link>
           <p className="eyebrow">Free {resource.kind.toLowerCase()}</p>
           <h1 className="serif">{resource.title}</h1>
