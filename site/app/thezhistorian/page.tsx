@@ -144,7 +144,8 @@ export default async function ZHistorianPage() {
           </div>
         </section>
 
-        <section className="wrap zh-story">
+        <section className="zh-story-band">
+          <div className="wrap zh-story">
           <div>
             <p className="eyebrow">Your part</p>
             <h2 className="serif">Know a story worth telling?</h2>
@@ -153,6 +154,7 @@ export default async function ZHistorianPage() {
           <a className="btn ghost" href={`mailto:${CONTACT_EMAIL}?subject=A%20story%20for%20The%20Z%20Historian`}>
             Send me the story
           </a>
+          </div>
         </section>
       </main>
       <SiteFooter letter="dispatch" />
