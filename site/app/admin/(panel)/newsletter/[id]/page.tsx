@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { db, dbConfigured } from "@/lib/supabase";
 import { aiConfigured } from "@/lib/ai";
 import { BRIEF_COLUMNS, briefProblems, renderBrief, type Brief } from "@/lib/brief";
+import { currentAdmin } from "@/lib/auth";
 import { SITE_URL } from "@/lib/site";
 import { aiDraft, broadcastIssue, deleteIssue, saveIssue, sendTest, sendToNewSubscribers } from "../actions";
 import PendingButton, { PendingNotice } from "@/components/admin/PendingButton";
@@ -26,6 +27,7 @@ export default async function IssuePage({ params, searchParams }: Props) {
   const { data } = await supabase.from("tc_newsletters").select(BRIEF_COLUMNS).eq("id", id).maybeSingle();
   if (!data) notFound();
   const b = data as Brief;
+  const testTo = sp.tested ? await currentAdmin() : null;
   const ideas = [0, 1, 2].map((i) => b.ideas[i] ?? "");
   const qs = [0, 1].map((i) => b.questions[i] ?? "");
   const draft = b.status === "draft";
@@ -73,7 +75,7 @@ export default async function IssuePage({ params, searchParams }: Props) {
       ) : null}
       {sp.saved ? <p className="notice">Saved.</p> : null}
       {sp.drafted ? <p className="notice">Draft written. Read it carefully and edit anything before sending.</p> : null}
-      {sp.tested ? <p className="notice">Test email sent to you.</p> : null}
+      {sp.tested ? <p className="notice">Test email sent to {testTo ?? "your admin email"}.</p> : null}
       {sp.sent ? (
         <p className="notice">
           Sent to {sp.sent} {sp.extra ? "new " : ""}subscribers.{sp.failed ? ` ${sp.failed} could not be sent; check Resend for details.` : ""}

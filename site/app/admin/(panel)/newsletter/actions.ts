@@ -93,7 +93,7 @@ export async function sendTest(formData: FormData) {
   const { html, text } = renderBrief(b, `${SITE_URL}/unsubscribe`, undefined, art);
   const from = process.env.EMAIL_FROM;
   if (!process.env.RESEND_API_KEY || !from) redirect(`/admin/newsletter/${id}?error=${encodeURIComponent("Email is not configured.")}`);
-  const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({ from: from!, to: admin, subject: `[Test] ${b.subject || "The Take Command Brief"}`, html, text, attachments: [logoAttachment, signatureAttachment] });
+  const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({ from: from!, to: admin, subject: `[Test] ${b.subject || "The Take Command Brief"}`, html, text, replyTo: process.env.EMAIL_REPLY_TO || undefined, attachments: [logoAttachment, signatureAttachment] });
   if (error) redirect(`/admin/newsletter/${id}?error=${encodeURIComponent(`Test email failed: ${error.message}`)}`);
   redirect(`/admin/newsletter/${id}?tested=1`);
 }
